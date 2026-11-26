@@ -1,0 +1,443 @@
+import argparse
+import copy
+import shutil
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+
+from pathlib import Path
+
+import mujoco
+import numpy as np
+import trimesh
+
+import re
+
+
+def merge_base_links(root):
+
+    base = root.find("link[@name='base_link']")
+    chassis = root.find("link[@name='chassis_link']")
+    joint = root.find("joint[@name='base_link_joint']")
+
+    if any(element is None for element in (base, chassis, joint)):
+        raise ValueError("Expected Ridgeback base structure not found")
+
+    # This operation is valid because the fixed transform is identity.
+    origin = joint.find("origin")
+
+    xyz = np.fromstring(origin.get("xyz", "0 0 0"), sep=" ")
+    rpy = np.fromstring(origin.get("rpy", "0 0 0"), sep=" ")
+
+    if not (np.allclose(xyz, 0) and np.allclose(rpy, 0)):
+        raise ValueError("Base and chassis frames are not identical")
+
+    # Transfer chassis geometry and inertia to base_link.
+    for element in list(chassis):
+        base.append(element)
+
+    # Update joints previously attached to chassis_link.
+    for child_joint in root.findall("joint"):
+        parent = child_joint.find("parent")
+
+        if parent.get("link") == "chassis_link":
+            parent.set("link", "base_link")
+
+    root.remove(chassis)
+    root.remove(joint)
+
+
+def add_floating_base(root):
+
+    ET.SubElement(root, "link", name="world")
+
+    joint = ET.SubElement(root, "joint", name="root_joint", type="floating")
+
+    ET.SubElement(joint, "parent", link="world")
+    ET.SubElement(joint, "child", link="base_link")
+    ET.SubElement(joint, "origin", xyz="0 0 0.0259", rpy="0 0 0")
+
+
+def remove_visuals(root):
+
+    count = 0
+
+    for link in root.findall("link"):
+        for visual in link.findall("visual"):
+            link.remove(visual)
+            count += 1
+
+    print(f"Removed {count} visual elements")
+
+
+def extract_mimic_joints(root):
+
+    constraints = []
+
+    for joint in root.findall("joint"):
+        mimic = joint.find("mimic")
+
+        if mimic is None:
+            continue
+
+        constraints.append({
+            "joint": joint.get("name"),
+            "parent": mimic.get("joint"),
+            "multiplier": float(mimic.get("multiplier", "1")),
+            "offset": float(mimic.get("offset", "0")),
+        })
+
+        joint.remove(mimic)
+
+    return constraints
+
+
+def add_scene_lighting(root):
+
+    visual = root.find("visual")
+
+    if visual is None:
+        visual = ET.SubElement(root, "visual")
+
+    headlight = visual.find("headlight")
+
+    if headlight is None:
+        headlight = ET.SubElement(visual, "headlight")
+
+    headlight.set("ambient", "0.5 0.5 0.5")
+    headlight.set("diffuse", "0.7 0.7 0.7")
+    headlight.set("specular", "0.3 0.3 0.3")
+
+    global_settings = visual.find("global")
+
+    if global_settings is None:
+        global_settings = ET.SubElement(visual, "global")
+
+    global_settings.set("azimuth", "135")
+    global_settings.set("elevation", "-20")
+
+
+def add_mujoco_compiler(root, include_visuals=False):
+
+    extension = ET.SubElement(root, "mujoco")
+
+    ET.SubElement(
+        extension,
+        "compiler",
+        discardvisual="false" if include_visuals else "true",
+        strippath="false",
+        fusestatic="true",
+        inertiafromgeom="false",
+    )
+
+
+def add_mimic_constraints(root, constraints):
+
+    equality = root.find("equality")
+
+    if equality is None:
+        equality = ET.SubElement(root, "equality")
+
+    for constraint in constraints:
+
+        offset = constraint["offset"]
+        multiplier = constraint["multiplier"]
+
+        ET.SubElement(
+            equality,
+            "joint",
+            name=f"mimic_{constraint['joint']}",
+            joint1=constraint["joint"],
+            joint2=constraint["parent"],
+            polycoef=f"{offset} {multiplier} 0 0 0",
+        )
+
+def convert_dae_meshes(root, asset_dir):
+
+    asset_dir = Path(asset_dir).resolve()
+
+    if shutil.which("assimp") is None:
+        raise RuntimeError("Assimp is not installed")
+
+    converted_meshes = {}
+
+    for mesh in root.iter("mesh"):
+
+        relative_path = Path(mesh.get("filename"))
+
+        if relative_path.suffix.lower() != ".dae":
+            continue
+
+        dae_file = asset_dir / relative_path
+
+        if not dae_file.is_file():
+            raise FileNotFoundError(dae_file)
+
+        # Use a new filename to avoid reusing incorrectly rotated OBJ files.
+        obj_file = dae_file.with_name(f"{dae_file.stem}_urdf_visual.obj")
+
+        if dae_file not in converted_meshes:
+
+            print(f"Converting: {dae_file.name} -> {obj_file.name}")
+
+            dae_content = dae_file.read_bytes()
+
+            axis_pattern = rb"<up_axis>\s*([XYZ]_UP)\s*</up_axis>"
+            axis_match = re.search(axis_pattern, dae_content)
+
+            if axis_match is not None:
+                original_axis = axis_match.group(1).decode()
+
+                print(f"  Up-axis: {original_axis} -> Y_UP")
+
+                corrected_content = re.sub(axis_pattern, b"<up_axis>Y_UP</up_axis>", dae_content)
+            else:
+                print(f"  WARNING: No explicit up-axis found in {dae_file.name}")
+                corrected_content = dae_content
+
+            # Keep the temporary DAE beside the original mesh so that
+            # relative material and texture paths remain valid.
+            with tempfile.NamedTemporaryFile(
+                suffix=".dae",
+                dir=dae_file.parent,
+                delete=False,
+            ) as temporary:
+                temporary.write(corrected_content)
+                temporary_path = Path(temporary.name)
+
+            try:
+                subprocess.run(
+                    ["assimp", "export", str(temporary_path), str(obj_file), "-ptv", "-tri"],
+                    check=True,
+                )
+
+            finally:
+                temporary_path.unlink(missing_ok=True)
+
+            if not obj_file.is_file() or obj_file.stat().st_size == 0:
+                raise RuntimeError(f"Mesh conversion failed: {dae_file}")
+
+            converted_meshes[dae_file] = obj_file
+
+        mesh.set("filename", obj_file.relative_to(asset_dir).as_posix())
+
+    print(f"Processed {len(converted_meshes)} unique DAE meshes")
+
+    return converted_meshes
+
+
+def convert_urdf(input_file, include_visuals=False):
+
+    input_file = Path(input_file).resolve()
+    output_name = "ridgeback_ur5.xml" if include_visuals else "ridgeback_ur5_physics.xml"
+    output_file = input_file.parent / output_name
+
+    tree = ET.parse(input_file)
+    root = tree.getroot()
+
+    original_mass = sum(float(mass.get("value")) for mass in root.findall("link/inertial/mass"))
+
+    print(f"Original robot mass: {original_mass:.6f} kg")
+    print(f"Include visual geometries: {include_visuals}")
+
+    # Prepare a MuJoCo-compatible URDF.
+    merge_base_links(root)
+    add_floating_base(root)
+
+    # Prepare visual geometries.
+    if include_visuals:
+        convert_dae_meshes(root, input_file.parent)
+        split_visual_meshes_by_material(root, input_file.parent)
+    else:
+        remove_visuals(root)
+
+    # Extract gripper mimic relationships.
+    mimic_constraints = extract_mimic_joints(root)
+
+    # Configure the MuJoCo URDF importer.
+    add_mujoco_compiler(root, include_visuals)
+
+    print(f"Extracted {len(mimic_constraints)} mimic constraints")
+
+    # Keep the temporary URDF beside its relative mesh directory.
+    with tempfile.NamedTemporaryFile(suffix=".urdf", dir=input_file.parent, delete=False) as temporary:
+        temporary_path = Path(temporary.name)
+
+    try:
+        tree.write(temporary_path, encoding="utf-8", xml_declaration=True)
+
+        model = mujoco.MjModel.from_xml_path(str(temporary_path))
+
+        mujoco.mj_saveLastXML(str(output_file), model)
+
+    finally:
+        temporary_path.unlink(missing_ok=True)
+
+    # Restore mimic relationships using native MJCF constraints.
+    mjcf_tree = ET.parse(output_file)
+    mjcf_root = mjcf_tree.getroot()
+
+    add_mimic_constraints(mjcf_root, mimic_constraints)
+
+    # Improve scene illumination.
+    add_scene_lighting(mjcf_root)
+
+    # Add a ground plane.
+    worldbody = mjcf_root.find("worldbody")
+
+    ET.SubElement(
+        worldbody,
+        "geom",
+        name="floor",
+        type="plane",
+        size="5 5 0.1",
+        rgba="0.8 0.8 0.8 1",
+        group="2",
+    )
+
+    ET.indent(mjcf_tree, space="  ")
+    mjcf_tree.write(output_file, encoding="utf-8", xml_declaration=True)
+
+    # Reload the generated MJCF for validation.
+    model = mujoco.MjModel.from_xml_path(str(output_file))
+
+    converted_mass = float(np.sum(model.body_mass))
+
+    print("\nConversion completed")
+    print(f"MJCF: {output_file}")
+    print(f"Bodies: {model.nbody}")
+    print(f"Joints: {model.njnt}")
+    print(f"Geometries: {model.ngeom}")
+    print(f"Meshes: {model.nmesh}")
+    print(f"Materials: {model.nmat}")
+    print(f"Generalized positions: {model.nq}")
+    print(f"Generalized velocities: {model.nv}")
+    print(f"Equality constraints: {model.neq}")
+    print(f"Actuators: {model.nu}")
+    print(f"Converted robot mass: {converted_mass:.6f} kg")
+
+    if not np.isclose(original_mass, converted_mass, atol=1e-4, rtol=0):
+        raise ValueError("Robot mass changed during conversion")
+
+    print("Mass preservation: PASSED")
+
+def split_visual_meshes_by_material(root, asset_dir):
+
+    asset_dir = Path(asset_dir).resolve()
+
+    total_parts = 0
+
+    for link in root.findall("link"):
+
+        link_name = link.get("name")
+
+        for visual_index, visual in enumerate(link.findall("visual")):
+
+            mesh_element = visual.find("geometry/mesh")
+
+            if mesh_element is None:
+                continue
+
+            mesh_path = asset_dir / mesh_element.get("filename")
+
+            if mesh_path.suffix.lower() != ".obj":
+                continue
+
+            scene = trimesh.load_scene(
+                mesh_path,
+                process=False,
+                group_material=True,
+            )
+
+            visual_parts = []
+
+            for index, node_name in enumerate(scene.graph.nodes_geometry):
+
+                transform, geometry_name = scene.graph[node_name]
+
+                geometry = scene.geometry[geometry_name].copy()
+
+                if not isinstance(geometry, trimesh.Trimesh):
+                    continue
+
+                if len(geometry.faces) == 0:
+                    continue
+
+                geometry.apply_transform(transform)
+
+                material = getattr(geometry.visual, "material", None)
+
+                if material is not None and hasattr(material, "diffuse"):
+                    rgba = np.asarray(material.diffuse, dtype=float) / 255.0
+                else:
+                    rgba = np.array([0.5, 0.5, 0.5, 1.0])
+
+                if len(rgba) == 3:
+                    rgba = np.append(rgba, 1.0)
+
+                material_name = getattr(material, "name", "default")
+
+                print(f"{link_name}: {material_name} -> {np.round(rgba, 4)}")
+
+                # Unique filenames prevent MuJoCo mesh-name conflicts.
+                part_name = f"{link_name}_visual_{visual_index}_{index}"
+                part_path = mesh_path.parent / f"{part_name}.obj"
+
+                geometry.export(
+                    part_path,
+                    file_type="obj",
+                    include_color=False,
+                    include_texture=False,
+                )
+
+                # Preserve the original visual origin and mesh scale.
+                new_visual = copy.deepcopy(visual)
+
+                new_visual.set("name", part_name)
+
+                new_mesh = new_visual.find("geometry/mesh")
+
+                new_mesh.set(
+                    "filename",
+                    part_path.relative_to(asset_dir).as_posix(),
+                )
+
+                old_material = new_visual.find("material")
+
+                if old_material is not None:
+                    new_visual.remove(old_material)
+
+                new_material = ET.SubElement(
+                    new_visual, "material", name=f"{part_name}_material"
+                )
+
+                ET.SubElement(
+                    new_material,
+                    "color",
+                    rgba=" ".join(f"{value:.6f}" for value in rgba),
+                )
+
+                visual_parts.append(new_visual)
+                total_parts += 1
+
+            if not visual_parts:
+                raise RuntimeError(f"No visual mesh parts extracted from {mesh_path}")
+
+            # Replace the original visual with its coloured components.
+            link.remove(visual)
+
+            for part in visual_parts:
+                link.append(part)
+
+    print(f"Generated {total_parts} coloured visual mesh parts")
+
+
+if __name__ == "__main__":
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", required=True)
+    parser.add_argument("--visuals", action="store_true", help="Include coloured visual geometries")
+
+    args = parser.parse_args()
+
+    convert_urdf(args.input, include_visuals=args.visuals)
