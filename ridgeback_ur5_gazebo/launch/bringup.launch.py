@@ -60,7 +60,7 @@ def load_robot(context, *args, **kwargs):
     namespace_val = namespace.perform(context)
     gripper_name_val = gripper_name.perform(context)
     logger.info(f"Loading Kuka Robot [{gripper_name_val}] with name: {robot_name_val}")
-    
+
     # if gripper_name_val == "robotiq_2f_85":
     #     controller_yaml = "config/kuka_2f85_controllers.yaml"
     #     moveit_pkg = "kuka_2f85_moveit"
@@ -85,9 +85,14 @@ def load_robot(context, *args, **kwargs):
     print("controller file: "+str(controller_file))
 
     # Loading Robot Model
+    # robot_xacro = Command([
+    #     'xacro ', os.path.join(pkg_dir, 'urdf/ur5_2f85/ur5_2f85_main.urdf.xacro'),
+    #     ])
     robot_xacro = Command([
         'xacro ', os.path.join(pkg_dir, 'urdf/ur5_2f85/ur5_2f85_main.urdf.xacro'),
-        ])
+        ' controller_file:=', controller_file,
+        ' namespace:=', namespace_val,
+    ])
     robot_description = {"robot_description": robot_xacro}
 
     # Publish TF
@@ -202,11 +207,11 @@ def load_robot(context, *args, **kwargs):
 
     # pilz_pipeline = {
     #         'pilz_industrial_motion_planner': {
-    #         'planning_plugin': 'pilz_industrial_motion_planner/CommandPlanner', 
-    #         # 'request_adapters': 'default_planner_request_adapters/FixWorkspaceBounds default_planner_request_adapters/FixStartStateBounds default_planner_request_adapters/FixStartStateCollision default_planner_request_adapters/FixStartStatePathConstraints', 
+    #         'planning_plugin': 'pilz_industrial_motion_planner/CommandPlanner',
+    #         # 'request_adapters': 'default_planner_request_adapters/FixWorkspaceBounds default_planner_request_adapters/FixStartStateBounds default_planner_request_adapters/FixStartStateCollision default_planner_request_adapters/FixStartStatePathConstraints',
     #         "request_adapters": """ """,
     #         "start_state_max_bounds_error": 0.1,
-    #         'default_planner_config': 'PTP', 
+    #         'default_planner_config': 'PTP',
     #         'capabilities': 'pilz_industrial_motion_planner/MoveGroupSequenceAction pilz_industrial_motion_planner/MoveGroupSequenceService'
     #     }
     # }
@@ -313,7 +318,7 @@ def generate_launch_description():
             description="Use gazebo simulation",
             choices=["True", "False"]
         ),
-        
+
         ign_gazebo_node,
         OpaqueFunction(function=load_robot)
     ])
