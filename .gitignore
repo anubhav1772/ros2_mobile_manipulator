@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+
+# Intermediate mesh conversions
+assets/**/*_visual.obj
+assets/**/*_visual.mtl
+assets/**/*_temp.dae
+
+# MuJoCo generated binary models
+*.mjb
+MUJOCO_LOG.TXT
