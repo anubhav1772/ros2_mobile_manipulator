@@ -28,7 +28,8 @@
    <xacro:arg name="fake_sensor_commands" default="false" />
    <xacro:arg name="sim_gazebo" default="true" />
    <xacro:arg name="sim_ignition" default="false" />
-   <xacro:arg name="simulation_controllers" default="$(find ridgeback_ur5_gazebo)/config/ur5_controllers.yaml" />
+   <!-- <xacro:arg name="simulation_controllers" default="$(find ridgeback_ur5_gazebo)/config/ur5_controllers.yaml" /> -->
+   <xacro:arg name="simulation_controllers" default=""/>
 
    <!-- initial position for simulations (Fake Hardware, Gazebo, Ignition) -->
    <xacro:arg name="initial_positions_file" default="$(find ur5_robotiq_description)/config/$(arg ur_type)/initial_positions.yaml"/>

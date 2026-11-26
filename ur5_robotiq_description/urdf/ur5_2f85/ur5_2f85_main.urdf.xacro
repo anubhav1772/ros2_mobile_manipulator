@@ -4,9 +4,10 @@
   <!-- Read additional arguments  -->
   <xacro:arg name="namespace" default=""/>
   <xacro:arg name="gripper_name" default="robotiq_2f_85"/>
-  <xacro:arg name="controller_file" default="$(find ridgeback_ur5_gazebo)/config/ur5_2f85_controllers.yaml"/>
+  <!-- <xacro:arg name="controller_file" default="$(find ridgeback_ur5_gazebo)/config/ur5_2f85_controllers.yaml"/> -->
+  <xacro:arg name="controller_file" default=""/>
   <!-- <xacro:arg name="controller_file" default="$(find ur5_robotiq_description)/config/robotiq_85/robotiq_2f85_controllers.yaml"/> -->
-  
+
   <xacro:arg name="name" default="ur5"/>
   <xacro:arg name="ur_type" default="ur5"/>
   <xacro:arg name="namespace" default=""/>
@@ -55,7 +56,7 @@
     <!-- <origin xyz="$(optenv RIDGEBACK_UR_XYZ 0 0 0)" rpy="$(optenv RIDGEBACK_UR_RPY 0 0 0)"/>           -->
   </xacro:ur_robot>
 
-  <link name="world"/> 
+  <link name="world"/>
 
   <gazebo>
     <plugin filename="ign_ros2_control-system" name="ign_ros2_control::IgnitionROS2ControlPlugin">

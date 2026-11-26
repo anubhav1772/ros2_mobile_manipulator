@@ -319,13 +319,21 @@
     <origin xyz="0 0 ${riser_height + deck_thickness}" rpy="0 0 0"/>
   </joint>
 
-  <!-- Bring in simulation data for Gazebo. -->
-  <xacro:include filename="$(find ridgeback_description)/urdf/ridgeback.gazebo" />
+  <!-- Optional legacy Gazebo Classic simulation plugins -->
+  <xacro:arg name="ridgeback_legacy_gazebo" default="true"/>
+
+  <xacro:if value="$(arg ridgeback_legacy_gazebo)">
+      <xacro:include filename="$(find ridgeback_description)/urdf/ridgeback.gazebo"/>
+  </xacro:if>
 
   <!-- Optional standard accessories, including their simulation data. The rendering
        of these into the final description is controlled by optenv variables, which
        default each one to off.-->
-  <xacro:include filename="$(find ridgeback_description)/urdf/accessories.urdf.xacro" />
+   <xacro:arg name="ridgeback_accessories" default="true"/>
+
+   <xacro:if value="$(arg ridgeback_accessories)">
+       <xacro:include filename="$(find ridgeback_description)/urdf/accessories.urdf.xacro"/>
+   </xacro:if>
 
   <!-- Optional custom includes. -->
   <xacro:include filename="$(optenv RIDGEBACK_URDF_EXTRAS empty.urdf)" />
