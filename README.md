@@ -4,6 +4,23 @@ A ROS 2-based mobile manipulation platform integrating the Clearpath Ridgeback o
 
 The platform supports Gazebo/Ignition simulation, portable robot asset generation, and MuJoCo integration, providing a foundation for mobile manipulation, motion planning, robot learning, and cross-simulator validation.
 
+<h2>Cross-Simulator Visualization</h2>
+
+<table>
+  <tr>
+    <th>Gazebo/Ignition</th>
+    <th>MuJoCo</th>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/media/gazebo_orbit.gif" width="100%">
+    </td>
+    <td width="50%">
+      <img src="docs/media/mujoco_orbit.gif" width="100%">
+    </td>
+  </tr>
+</table>
+
 ## Features
 
 - Integrated Ridgeback, UR5, and Robotiq 2F-85 robot description.
