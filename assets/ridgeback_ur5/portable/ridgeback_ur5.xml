@@ -246,12 +246,27 @@
     <geom name="floor" type="plane" size="5 5 0.1" rgba="0.8 0.8 0.8 1" group="2" />
   </worldbody>
   <equality>
-    <joint name="mimic_robotiq_85_right_knuckle_joint" joint1="robotiq_85_right_knuckle_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 -1.0 0 0 0" />
-    <joint name="mimic_robotiq_85_left_inner_knuckle_joint" joint1="robotiq_85_left_inner_knuckle_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 1.0 0 0 0" />
-    <joint name="mimic_robotiq_85_right_inner_knuckle_joint" joint1="robotiq_85_right_inner_knuckle_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 -1.0 0 0 0" />
-    <joint name="mimic_robotiq_85_left_finger_tip_joint" joint1="robotiq_85_left_finger_tip_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 -1.0 0 0 0" />
-    <joint name="mimic_robotiq_85_right_finger_tip_joint" joint1="robotiq_85_right_finger_tip_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 1.0 0 0 0" />
+    <joint name="mimic_robotiq_85_right_knuckle_joint" joint1="robotiq_85_right_knuckle_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 -1.0 0 0 0" solref="0.005 1.0" />
+    <joint name="mimic_robotiq_85_left_inner_knuckle_joint" joint1="robotiq_85_left_inner_knuckle_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 1.0 0 0 0" solref="0.005 1.0" />
+    <joint name="mimic_robotiq_85_right_inner_knuckle_joint" joint1="robotiq_85_right_inner_knuckle_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 -1.0 0 0 0" solref="0.005 1.0" />
+    <joint name="mimic_robotiq_85_left_finger_tip_joint" joint1="robotiq_85_left_finger_tip_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 -1.0 0 0 0" solref="0.005 1.0" />
+    <joint name="mimic_robotiq_85_right_finger_tip_joint" joint1="robotiq_85_right_finger_tip_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 1.0 0 0 0" solref="0.005 1.0" />
   </equality>
+  <actuator>
+    <motor name="shoulder_pan_motor" joint="ur_arm_shoulder_pan_joint" gear="1" ctrllimited="true" ctrlrange="-150.0 150.0" forcelimited="true" forcerange="-150.0 150.0" />
+    <motor name="shoulder_lift_motor" joint="ur_arm_shoulder_lift_joint" gear="1" ctrllimited="true" ctrlrange="-150.0 150.0" forcelimited="true" forcerange="-150.0 150.0" />
+    <motor name="elbow_motor" joint="ur_arm_elbow_joint" gear="1" ctrllimited="true" ctrlrange="-150.0 150.0" forcelimited="true" forcerange="-150.0 150.0" />
+    <motor name="wrist_1_motor" joint="ur_arm_wrist_1_joint" gear="1" ctrllimited="true" ctrlrange="-28.0 28.0" forcelimited="true" forcerange="-28.0 28.0" />
+    <motor name="wrist_2_motor" joint="ur_arm_wrist_2_joint" gear="1" ctrllimited="true" ctrlrange="-28.0 28.0" forcelimited="true" forcerange="-28.0 28.0" />
+    <motor name="wrist_3_motor" joint="ur_arm_wrist_3_joint" gear="1" ctrllimited="true" ctrlrange="-28.0 28.0" forcelimited="true" forcerange="-28.0 28.0" />
+    <motor name="gripper_motor" joint="robotiq_85_left_knuckle_joint" gear="1" ctrllimited="true" ctrlrange="-50.0 50.0" forcelimited="true" forcerange="-50.0 50.0" />
+  </actuator>
+  <contact>
+    <exclude name="exclude_base_link_front_left_wheel_link" body1="base_link" body2="front_left_wheel_link" />
+    <exclude name="exclude_base_link_front_right_wheel_link" body1="base_link" body2="front_right_wheel_link" />
+    <exclude name="exclude_robotiq_85_left_finger_tip_link_robotiq_85_left_inner_knuckle_link" body1="robotiq_85_left_finger_tip_link" body2="robotiq_85_left_inner_knuckle_link" />
+    <exclude name="exclude_robotiq_85_right_finger_tip_link_robotiq_85_right_inner_knuckle_link" body1="robotiq_85_right_finger_tip_link" body2="robotiq_85_right_inner_knuckle_link" />
+  </contact>
   <visual>
     <headlight ambient="0.5 0.5 0.5" diffuse="0.7 0.7 0.7" specular="0.3 0.3 0.3" />
     <global azimuth="135" elevation="-20" />

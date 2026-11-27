@@ -13,6 +13,23 @@ import trimesh
 
 import re
 
+ACTUATED_JOINTS = {
+    "ur_arm_shoulder_pan_joint": "shoulder_pan_motor",
+    "ur_arm_shoulder_lift_joint": "shoulder_lift_motor",
+    "ur_arm_elbow_joint": "elbow_motor",
+    "ur_arm_wrist_1_joint": "wrist_1_motor",
+    "ur_arm_wrist_2_joint": "wrist_2_motor",
+    "ur_arm_wrist_3_joint": "wrist_3_motor",
+    "robotiq_85_left_knuckle_joint": "gripper_motor",
+}
+
+COLLISION_EXCLUSIONS = (
+    ("base_link", "front_left_wheel_link"),
+    ("base_link", "front_right_wheel_link"),
+    ("robotiq_85_left_finger_tip_link", "robotiq_85_left_inner_knuckle_link"),
+    ("robotiq_85_right_finger_tip_link", "robotiq_85_right_inner_knuckle_link"),
+)
+
 
 def merge_base_links(root):
 
@@ -150,6 +167,7 @@ def add_mimic_constraints(root, constraints):
             joint1=constraint["joint"],
             joint2=constraint["parent"],
             polycoef=f"{offset} {multiplier} 0 0 0",
+            solref="0.005 1.0",
         )
 
 def convert_dae_meshes(root, asset_dir):
@@ -225,6 +243,119 @@ def convert_dae_meshes(root, asset_dir):
 
     return converted_meshes
 
+def extract_actuator_specs(root):
+
+    actuator_specs = []
+
+    for joint_name, actuator_name in ACTUATED_JOINTS.items():
+
+        joint = root.find(f"joint[@name='{joint_name}']")
+
+        if joint is None:
+            raise ValueError(f"Actuated joint not found: {joint_name}")
+
+        if joint.find("mimic") is not None:
+            raise ValueError(f"Cannot independently actuate mimic joint: {joint_name}")
+
+        limit = joint.find("limit")
+
+        if limit is None or limit.get("effort") is None:
+            raise ValueError(f"Missing effort limit: {joint_name}")
+
+        effort = float(limit.get("effort"))
+        velocity = float(limit.get("velocity", "0"))
+
+        if not np.isfinite(effort) or effort <= 0:
+            raise ValueError(f"Invalid effort limit for {joint_name}: {effort}")
+
+        actuator_specs.append({
+            "name": actuator_name,
+            "joint": joint_name,
+            "effort": effort,
+            "velocity": velocity,
+        })
+
+    return actuator_specs
+
+
+def add_motor_actuators(root, actuator_specs):
+
+    actuator = root.find("actuator")
+
+    if actuator is None:
+        actuator = ET.SubElement(root, "actuator")
+
+    for spec in actuator_specs:
+
+        name = spec["name"]
+        joint_name = spec["joint"]
+        effort = spec["effort"]
+
+        joint = root.find(f".//worldbody//joint[@name='{joint_name}']")
+
+        if joint is None:
+            raise ValueError(f"Actuator target joint missing in MJCF: {joint_name}")
+
+        if actuator.find(f"*[@name='{name}']") is not None:
+            raise ValueError(f"Duplicate actuator: {name}")
+
+        torque_range = f"{-effort} {effort}"
+
+        ET.SubElement(
+            actuator,
+            "motor",
+            name=name,
+            joint=joint_name,
+            gear="1",
+            ctrllimited="true",
+            ctrlrange=torque_range,
+            forcelimited="true",
+            forcerange=torque_range,
+        )
+
+        print(f"Added actuator: {name} -> {joint_name}, torque limit: {effort} Nm")
+
+    print(f"Added {len(actuator_specs)} motor actuators")
+
+
+def add_collision_exclusions(root):
+
+    contact = root.find("contact")
+
+    if contact is None:
+        contact = ET.SubElement(root, "contact")
+
+    body_names = {body.get("name") for body in root.iter("body")}
+
+    existing_pairs = {
+        frozenset((element.get("body1"), element.get("body2")))
+        for element in contact.findall("exclude")
+    }
+
+    count = 0
+
+    for body1, body2 in COLLISION_EXCLUSIONS:
+
+        if body1 not in body_names:
+            raise ValueError(f"Collision exclusion body not found: {body1}")
+
+        if body2 not in body_names:
+            raise ValueError(f"Collision exclusion body not found: {body2}")
+
+        pair = frozenset((body1, body2))
+
+        if pair in existing_pairs:
+            continue
+
+        ET.SubElement(contact, "exclude", name=f"exclude_{body1}_{body2}", body1=body1, body2=body2)
+
+        existing_pairs.add(pair)
+        count += 1
+
+        print(f"Excluded collision: {body1} <-> {body2}")
+
+    print(f"Added {count} collision exclusions")
+
 
 def convert_urdf(input_file, include_visuals=False):
 
@@ -234,6 +365,9 @@ def convert_urdf(input_file, include_visuals=False):
 
     tree = ET.parse(input_file)
     root = tree.getroot()
+
+    # Extract actuator specifications before modifying the URDF.
+    actuator_specs = extract_actuator_specs(root)
 
     original_mass = sum(float(mass.get("value")) for mass in root.findall("link/inertial/mass"))
 
@@ -277,7 +411,14 @@ def convert_urdf(input_file, include_visuals=False):
     mjcf_tree = ET.parse(output_file)
     mjcf_root = mjcf_tree.getroot()
 
+    # Restore gripper mimic relationships.
     add_mimic_constraints(mjcf_root, mimic_constraints)
+
+    # Add torque-controlled actuators.
+    add_motor_actuators(mjcf_root, actuator_specs)
+
+    # Exclude unintended internal collisions.
+    add_collision_exclusions(mjcf_root)
 
     # Improve scene illumination.
     add_scene_lighting(mjcf_root)
@@ -300,6 +441,12 @@ def convert_urdf(input_file, include_visuals=False):
 
     # Reload the generated MJCF for validation.
     model = mujoco.MjModel.from_xml_path(str(output_file))
+
+    # Validate the number of actuators.
+    if model.nu != len(actuator_specs):
+        raise ValueError(f"Expected {len(actuator_specs)} actuators, found {model.nu}")
+
+    print("Actuator validation: PASSED")
 
     converted_mass = float(np.sum(model.body_mass))
 
