@@ -28,18 +28,20 @@ The platform supports Gazebo/Ignition simulation, portable robot asset generatio
 - Omnidirectional mobile base velocity control in Gazebo and ROS 2 joint trajectory controllers.
 - Portable, ROS-independent URDF export and automated floating-base MJCF generation.
 - Material-preserving visual mesh conversion, separate visual and collision geometries, and robot mass preservation checks.
-- MuJoCo torque actuators with URDF-derived effort limits and joint-space PD control.
+- MuJoCo torque actuators with URDF-derived effort limits, joint-space PD control, and optional model-based gravity compensation.
 - Tuned gripper equality constraints and targeted self-collision filtering.
 - Quintic joint trajectory generation with velocity-aware duration selection.
 - Validated free-space gripper opening and closing with joint tracking, contact, and constraint diagnostics.
-- Interactive MuJoCo visualization, headless evaluation, and JSON metrics export.
+- Validated coordinated six-joint UR5 trajectory tracking with gravity compensation and sampled reference collision checking.
+- Comparative PD and PD + gravity experiments, per-joint diagnostics, JSON metrics and NPZ trajectory export.
+- Interactive MuJoCo visualization and headless evaluation.
 
 ## Supported Simulators
 
 | Simulator | Robot Format | Status |
 |---|---|---|
 | Gazebo / Ignition Fortress | URDF / SDF | Robot simulation and ROS 2 control supported |
-| MuJoCo | MJCF | Floating-base dynamics, visualization, arm/gripper torque control, and free-space gripper trajectory validation |
+| MuJoCo | MJCF | Floating-base dynamics, visualization, arm/gripper torque control, gravity compensation, and free-space arm/gripper trajectory validation |
 | NVIDIA Isaac Sim / Isaac Lab | USD | Planned |
 
 ## Robot Configuration
@@ -88,14 +90,22 @@ ros2_mobile_manipulator/
 │   ├── mujoco_controller.py
 │   ├── simulate_mjcf.py
 │   ├── trajectory_generator.py
-│   └── track_gripper.py
+│   ├── track_gripper.py
+│   └── track_arm.py
 │
 ├── docs/
 │   └── media/
 ├── outputs/                     # Generated evaluation results
 │   └── evaluations/
-│       └── gripper/
-│           └── metrics.json
+│       ├── gripper/
+│       │   └── metrics.json
+│       └── arm/
+│           ├── pd/
+│           │   ├── metrics.json
+│           │   └── trajectory.npz
+│           └── pd_gravity/
+│               ├── metrics.json
+│               └── trajectory.npz
 └── README.md
 ```
 
@@ -363,7 +373,7 @@ The nominal independent degrees of freedom assume ideal satisfaction of the five
 
 ## 4. MuJoCo Control and Trajectory Tracking
 
-### Joint-Space PD Controller
+### Joint-Space PD Control and Gravity Compensation
 
 `scripts/mujoco_controller.py` implements joint position and velocity feedback through torque-controlled actuators:
 
@@ -371,7 +381,32 @@ The nominal independent degrees of freedom assume ideal satisfaction of the five
 \tau = \operatorname{clip}\left(K_p(q_d-q)+K_d(\dot q_d-\dot q),\tau_{\min},\tau_{\max}\right)
 ```
 
-The controller resolves joint and actuator indices by name, validates the actuator mapping, and applies torque saturation. The current implementation uses pure PD feedback without gravity compensation.
+The controller resolves joint and actuator indices by name, validates the actuator mapping, and applies torque saturation. Pure PD remains the default for backward compatibility. The optional gravity-compensated mode adds configuration-dependent feedforward torques to the six UR5 joints before saturation:
+
+```math
+\tau = \operatorname{clip}\left(K_p(q_d-q)+K_d(\dot q_d-\dot q)+g_{\mathrm{arm}}(q),\tau_{\min},\tau_{\max}\right)
+```
+
+The gravity term is obtained from MuJoCo's generalized bias forces evaluated in a separate `MjData` object using the current full floating-base configuration and zero generalized velocity:
+
+```math
+g(q)=h(q,0),\qquad h(q,v)=C(q,v)v+g(q)
+```
+
+Only the six arm DOF entries are mapped to motor torques (unit actuator gear); the gripper compensation entry is zero, and the base and wheels remain passive. This isolates gravity rather than compensating velocity-dependent bias forces or implementing full inverse dynamics.
+
+```python
+controller = JointPDController(model, gravity_compensation=True)
+```
+
+Both modes use the same diagonal gains, in shoulder pan, shoulder lift, elbow, wrist 1–3, and gripper order:
+
+| Gain | Values |
+|---|---|
+| `Kp` (Nm/rad) | 100, 150, 100, 20, 15, 8, 2 |
+| `Kd` (Nm·s/rad) | 10, 15, 8, 1, 0.5, 0.2, 0.05 |
+
+The static simulation and gripper tests below retain pure PD. The coordinated arm evaluation supports both modes through `--controller pd` and `--controller pd_gravity`.
 
 | Actuator group | Model torque limit |
 |---|---:|
@@ -451,7 +486,7 @@ python scripts/track_gripper.py \
 
 The evaluation reports trajectory tracking, settled endpoint errors, reference and actual velocities, actuator saturation, mimic residuals, internal contact pairs, joint-limit violations, and mobile-base displacement. The script returns a nonzero exit status if any validation check fails.
 
-### Validation Results
+### Gripper Validation Results
 
 The following results were obtained using the same PD controller, 0.5 ms physics timestep, and gripper constraint parameters in both the physics-only and visual MJCF models.
 
@@ -474,7 +509,98 @@ The following results were obtained using the same PD controller, 0.5 ms physics
 
 The two MJCF variants produced identical reported numerical metrics for this experiment, demonstrating consistency between the physics-only and visual assets for the tested trajectory.
 
-These acceptance thresholds are provisional simulation engineering criteria. The results validate free-space gripper motion, home-position arm tracking, and passive base stability for this experiment. They do not establish loaded grasping performance, coordinated arm trajectory accuracy, or Gazebo–MuJoCo dynamic equivalence.
+These acceptance thresholds are provisional simulation engineering criteria. The results validate free-space gripper motion, home-position arm tracking, and passive base stability for this experiment. They do not establish loaded grasping performance or Gazebo–MuJoCo dynamic equivalence. Coordinated arm tracking is evaluated separately below.
+
+### Coordinated UR5 Joint Trajectory Tracking
+
+`scripts/track_arm.py` evaluates simultaneous six-joint motion using synchronized quintic references, with the gripper held closed and the mobile base passive. Before simulation, a separate state is used to check 201 sampled reference poses for unexpected contacts. Dynamic contacts, joint limits, torque saturation, and base motion are monitored throughout the experiment. The sampled check is not a continuous collision-free guarantee.
+
+| Configuration | Joint positions (rad), shoulder pan through wrist 3 |
+|---|---|
+| Home | `[0.0, -1.57, 0.0, -1.57, 0.0, 0.0]` |
+| Target | `[0.3, -1.0, -0.8, -1.2, 0.3, 0.2]` |
+
+The gripper reference is 0.7929 rad throughout.
+
+| Simulation time | Operation |
+|---|---|
+| 0–1 s | Home hold |
+| 1–5 s | Coordinated quintic movement to target |
+| 5–7 s | Target hold |
+| 7–11 s | Coordinated quintic return |
+| 11–13 s | Home hold |
+
+Run the pure PD baseline:
+
+```bash
+python scripts/track_arm.py \
+    --model assets/ridgeback_ur5/portable/ridgeback_ur5_physics.xml \
+    --controller pd \
+    --output outputs/evaluations/arm/pd/metrics.json \
+    --trajectory outputs/evaluations/arm/pd/trajectory.npz
+```
+
+The baseline completes the motion but returns a failed validation status because its peak and settled tracking errors exceed the acceptance thresholds.
+
+Run the gravity-compensated experiment with the same gains and reference:
+
+```bash
+python scripts/track_arm.py \
+    --model assets/ridgeback_ur5/portable/ridgeback_ur5_physics.xml \
+    --controller pd_gravity \
+    --output outputs/evaluations/arm/pd_gravity/metrics.json \
+    --trajectory outputs/evaluations/arm/pd_gravity/trajectory.npz
+```
+
+Interactive visual evaluation:
+
+```bash
+python scripts/track_arm.py \
+    --model assets/ridgeback_ur5/portable/ridgeback_ur5.xml \
+    --controller pd_gravity --viewer
+```
+
+The optional `--goal` argument accepts six arm joint positions in radians for alternative trajectories, including single-joint excursions. The evaluation utility is implemented, but independent single-joint regression tests remain pending.
+
+### Coordinated UR5 Validation Results
+
+Both controllers were evaluated on the physics-only MJCF using the same 13-second trajectory, gains, torque limits and 0.5 ms timestep (26,000 control steps). The pure PD baseline was retained to quantify the effect of adding gravity compensation.
+
+| Metric | Pure PD | PD + Gravity | Acceptance threshold |
+|---|---:|---:|---|
+| Maximum arm tracking error (rad) | 0.199388 | 0.00231092 | < 0.05 |
+| Settled target arm error (rad) | 0.196373 | 8.26963e-06 | < 0.02 |
+| Settled home arm error (rad) | 0.000586479 | 3.22602e-05 | < 0.02 |
+| Maximum settled arm speed (rad/s) | 0.000748307 | 0.000390941 | < 0.03 |
+| Maximum gripper error (rad) | 0.0003943 | 0.000193154 | < 0.005 |
+| Maximum mimic residual (rad) | 0.000702655 | 0.000702647 | < 0.005 |
+| Peak shoulder lift command (Nm) | 29.939 | 18.6756 | ≤ 150 |
+| Maximum horizontal base displacement (mm) | 10.9206 | 6.03554 | Diagnostic |
+| Final horizontal base displacement (mm) | 0.0664842 | 0.0466865 | Diagnostic |
+| Maximum base tilt (deg) | 0.0232098 | 0.022573 | < 5 |
+| Unexpected contact pairs | 0 | 0 | 0 |
+| Actuator torque saturation | 0% | 0% | 0% |
+| Joint-limit violations (rad) | 0 | 0 | < 0.001 |
+| Reference and actual velocity limits | Passed | Passed | Within limits |
+| Overall validation | **Failed** | **Passed** | All checks pass |
+
+#### Per-Joint Tracking RMSE
+
+| Joint | Pure PD (rad) | PD + Gravity (rad) |
+|---|---:|---:|
+| Shoulder pan | 0.000635301 | 0.000242359 |
+| Shoulder lift | 0.128478 | 0.00114601 |
+| Elbow | 0.00466672 | 0.000510574 |
+| Wrist 1 | 0.0168451 | 0.000261761 |
+| Wrist 2 | 0.0247993 | 0.000159924 |
+| Wrist 3 | 0.000328778 | 9.12135e-06 |
+| Gripper | 0.000232578 | 0.000102383 |
+
+Gravity compensation reduced the maximum arm tracking error by **98.84%** and the shoulder lift RMSE by **99.11%** without gain retuning. At the target hold (7 s), the shoulder lift feedback torque decreased from approximately −29.447 Nm to −0.004 Nm, while the gravity term supplied −18.462 Nm. The configurations differ between the two controllers, so the required holding torques are not identical.
+
+All 12 validation checks passed with gravity compensation. The physics-only and visual MJCF variants produced identical reported metrics for the tested arm trajectory. Horizontal base displacement is diagnostic, not a pass/fail threshold, because the wheels are passive.
+
+These results validate unloaded, free-space coordinated joint tracking for the specified trajectory. Faster motions, different configurations, payloads, individual joint regression tests, Cartesian tracking, contact-rich grasping, active base control and cross-simulator dynamic equivalence remain to be validated. Full bias compensation and computed torque control are not required to meet the current acceptance criteria.
 
 ## 5. Development Roadmap
 
@@ -496,12 +622,17 @@ These acceptance thresholds are provisional simulation engineering criteria. The
 - [x] Gripper mimic constraint stiffness tuning.
 - [x] Quintic joint trajectory generator.
 - [x] Free-space gripper opening and closing validation.
-- [x] Physics-only and visual MJCF dynamics consistency for the gripper experiment.
-- [ ] Individual UR5 joint trajectory tracking.
-- [ ] Coordinated UR5 joint trajectory tracking.
-- [ ] Gravity compensation and controller tuning.
+- [x] UR5 joint trajectory evaluation utility and sampled reference collision checking.
+- [x] Pure PD baseline evaluation (tracking criteria failed).
+- [x] Model-based arm gravity compensation implementation and validation.
+- [x] Coordinated UR5 joint trajectory tracking validation (tested free-space trajectory).
+- [x] Physics-only and visual MJCF dynamics consistency for the gripper and coordinated arm experiments.
+- [ ] Individual UR5 joint trajectory regression tests.
+- [ ] Extended arm tracking validation (additional configurations, faster trajectories, payloads).
 - [ ] Gripper-object contact and grasping validation.
-- [ ] Cartesian end-effector control.
+- [ ] End-effector reference frame and forward kinematics validation.
+- [ ] Geometric Jacobian and damped least-squares inverse kinematics.
+- [ ] Cartesian end-effector position and pose tracking.
 - [ ] MuJoCo omnidirectional mobile base control.
 - [ ] Coordinated mobile base and manipulator control.
 - [ ] Physical mecanum wheel modelling.
@@ -524,4 +655,3 @@ These acceptance thresholds are provisional simulation engineering criteria. The
 The platform builds upon robot descriptions, meshes, and software components developed by Clearpath Robotics, Universal Robots, Robotiq, and the ROS community.
 
 Third-party robot assets remain subject to their respective upstream licences and attribution requirements.
-
