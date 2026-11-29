@@ -1,0 +1,188 @@
+{
+  "model": "assets/ridgeback_ur5/portable/ridgeback_ur5_physics.xml",
+  "controller_mode": "pd",
+  "timestep_s": 0.0005,
+  "goal_rad": [
+    0.3,
+    -1.0,
+    -0.8,
+    -1.2,
+    0.3,
+    0.2,
+    0.7929
+  ],
+  "kp": [
+    100.0,
+    150.0,
+    100.0,
+    20.0,
+    15.0,
+    8.0,
+    2.0
+  ],
+  "kd": [
+    10.0,
+    15.0,
+    8.0,
+    1.0,
+    0.5,
+    0.2,
+    0.05
+  ],
+  "completed": true,
+  "elapsed_simulation_time_s": 13.000000000004396,
+  "samples": 26001,
+  "control_steps": 26000,
+  "joint_metrics": {
+    "ur_arm_shoulder_pan_joint": {
+      "rmse_rad": 0.0006353010228345726,
+      "max_error_rad": 0.0013935976063983724,
+      "max_reference_speed_rad_s": 0.140625,
+      "max_actual_speed_rad_s": 0.14048149985498123,
+      "max_command_torque_nm": 0.14270639674837132,
+      "torque_saturation_fraction": 0.0,
+      "max_joint_limit_violation_rad": 0.0
+    },
+    "ur_arm_shoulder_lift_joint": {
+      "rmse_rad": 0.12847783091303758,
+      "max_error_rad": 0.1993877965473756,
+      "max_reference_speed_rad_s": 0.2671875,
+      "max_actual_speed_rad_s": 0.38212410470280733,
+      "max_command_torque_nm": 29.938999980533307,
+      "torque_saturation_fraction": 0.0,
+      "max_joint_limit_violation_rad": 0.0
+    },
+    "ur_arm_elbow_joint": {
+      "rmse_rad": 0.004666722103322587,
+      "max_error_rad": 0.012262538258307198,
+      "max_reference_speed_rad_s": 0.375,
+      "max_actual_speed_rad_s": 0.37593143295999226,
+      "max_command_torque_nm": 1.232868185414782,
+      "torque_saturation_fraction": 0.0,
+      "max_joint_limit_violation_rad": 0.0
+    },
+    "ur_arm_wrist_1_joint": {
+      "rmse_rad": 0.016845106309742234,
+      "max_error_rad": 0.026527713816699494,
+      "max_reference_speed_rad_s": 0.17343750000000005,
+      "max_actual_speed_rad_s": 0.1942149084024533,
+      "max_command_torque_nm": 0.5309134036550824,
+      "torque_saturation_fraction": 0.0,
+      "max_joint_limit_violation_rad": 0.0
+    },
+    "ur_arm_wrist_2_joint": {
+      "rmse_rad": 0.024799261838388993,
+      "max_error_rad": 0.038426913454556566,
+      "max_reference_speed_rad_s": 0.140625,
+      "max_actual_speed_rad_s": 0.12342503738199129,
+      "max_command_torque_nm": 0.5764537269439769,
+      "torque_saturation_fraction": 0.0,
+      "max_joint_limit_violation_rad": 0.0
+    },
+    "ur_arm_wrist_3_joint": {
+      "rmse_rad": 0.00032877753769305115,
+      "max_error_rad": 0.00035638637923812147,
+      "max_reference_speed_rad_s": 0.09375,
+      "max_actual_speed_rad_s": 0.09378092404461345,
+      "max_command_torque_nm": 0.0035737301892741764,
+      "torque_saturation_fraction": 0.0,
+      "max_joint_limit_violation_rad": 0.0
+    },
+    "robotiq_85_left_knuckle_joint": {
+      "rmse_rad": 0.00023257822509633295,
+      "max_error_rad": 0.00039430034281917603,
+      "max_reference_speed_rad_s": 0.0,
+      "max_actual_speed_rad_s": 0.031303883439914124,
+      "max_command_torque_nm": 0.0017472320641877229,
+      "torque_saturation_fraction": 0.0,
+      "max_joint_limit_violation_rad": 0.0
+    }
+  },
+  "max_arm_error_rad": 0.1993877965473756,
+  "max_gripper_error_rad": 0.00039430034281917603,
+  "max_mimic_error_rad": 0.0007026550130676545,
+  "max_base_xy_displacement_m": 0.010920571516791544,
+  "final_base_xy_displacement_m": 6.64842255053632e-05,
+  "max_base_z_change_m": 0.00031928556569237043,
+  "max_base_tilt_deg": 0.023209813350221972,
+  "checkpoints": {
+    "target": {
+      "time_s": 6.99999999999884,
+      "q_rad": [
+        0.2999191839883265,
+        -0.8036266123513788,
+        -0.8019677199495957,
+        -1.1758395326719502,
+        0.2627854114300937,
+        0.2003017724804375,
+        0.7925122826763465
+      ],
+      "error_rad": [
+        8.081601167347907e-05,
+        -0.19637338764862122,
+        0.0019677199495956588,
+        -0.024160467328049773,
+        0.03721458856990628,
+        -0.00030177248043750105,
+        0.00038771732365350253
+      ],
+      "velocity_rad_s": [
+        8.614786450213686e-05,
+        -0.0006246153603764829,
+        -0.00048733952317712433,
+        -0.00035308243640518944,
+        0.00026599199662689774,
+        -1.7019409219769543e-06,
+        2.41217026899034e-06
+      ]
+    },
+    "home": {
+      "time_s": 13.000000000004396,
+      "q_rad": [
+        6.0151940468513946e-06,
+        -1.569413521304218,
+        0.00035309615640618207,
+        -1.5695276997143657,
+        -0.0002795429598997033,
+        0.0003464424022666787,
+        0.7929062469252247
+      ],
+      "error_rad": [
+        -6.0151940468513946e-06,
+        -0.0005864786957821,
+        -0.00035309615640618207,
+        -0.0004723002856343861,
+        0.0002795429598997033,
+        -0.0003464424022666787,
+        -6.246925224662192e-06
+      ],
+      "velocity_rad_s": [
+        -0.00016985140878742074,
+        0.0007483068256663626,
+        0.000621164660986229,
+        0.0005316102064930585,
+        -0.00047516907287418006,
+        5.5377562199845575e-06,
+        -7.051163818692242e-08
+      ]
+    }
+  },
+  "preflight_contact_pairs": [],
+  "unexpected_contact_pairs": [],
+  "checks": {
+    "completed": true,
+    "reference_collision_free": true,
+    "no_unexpected_contacts": true,
+    "arm_peak_tracking": false,
+    "arm_settled_tracking": false,
+    "arm_settled_speed": true,
+    "gripper_tracking": true,
+    "mimic_residual": true,
+    "reference_speed": true,
+    "actual_speed": true,
+    "no_torque_saturation": true,
+    "joint_range": true,
+    "base_tilt": true
+  },
+  "passed": false
+}
