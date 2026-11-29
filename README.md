@@ -378,13 +378,15 @@ The nominal independent degrees of freedom assume ideal satisfaction of the five
 `scripts/mujoco_controller.py` implements joint position and velocity feedback through torque-controlled actuators:
 
 ```math
-\tau = \operatorname{clip}\left(K_p(q_d-q)+K_d(\dot q_d-\dot q),\tau_{\min},\tau_{\max}\right)
+\tau = \mathrm{clip}\left(
+K_p(q_d-q) + K_d(\dot q_d-\dot q),
+\tau_{\min}, \tau_{\max}
+\right)
 ```
-
 The controller resolves joint and actuator indices by name, validates the actuator mapping, and applies torque saturation. Pure PD remains the default for backward compatibility. The optional gravity-compensated mode adds configuration-dependent feedforward torques to the six UR5 joints before saturation:
 
 ```math
-\tau = \operatorname{clip}\left(K_p(q_d-q)+K_d(\dot q_d-\dot q)+g_{\mathrm{arm}}(q),\tau_{\min},\tau_{\max}\right)
+\tau = \mathrm{clip}\left(K_p(q_d-q)+K_d(\dot q_d-\dot q)+g_{\mathrm{arm}}(q),\tau_{\min},\tau_{\max}\right)
 ```
 
 The gravity term is obtained from MuJoCo's generalized bias forces evaluated in a separate `MjData` object using the current full floating-base configuration and zero generalized velocity:
@@ -655,3 +657,4 @@ These results validate unloaded, free-space coordinated joint tracking for the s
 The platform builds upon robot descriptions, meshes, and software components developed by Clearpath Robotics, Universal Robots, Robotiq, and the ROS community.
 
 Third-party robot assets remain subject to their respective upstream licences and attribution requirements.
+
