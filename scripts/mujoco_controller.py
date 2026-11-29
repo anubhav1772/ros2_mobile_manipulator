@@ -59,9 +59,15 @@ DEFAULT_KD = np.array([
 
 class JointPDController:
 
-    def __init__(self, model):
+    def __init__(self, model, gravity_compensation=False):
 
         self.model = model
+
+        self.gravity_compensation = gravity_compensation
+
+        self.gravity_data = mujoco.MjData(model) if gravity_compensation else None
+
+        self.last_gravity_torque = np.zeros(len(JOINT_NAMES))
 
         self.joint_ids = np.array([
             mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, name)
@@ -127,6 +133,27 @@ class JointPDController:
         self.target_pos[:] = target_pos
         self.target_vel[:] = target_vel
 
+    def compute_gravity_torques(self, data):
+
+        gravity_torques = np.zeros(len(JOINT_NAMES))
+
+        if not self.gravity_compensation:
+            return gravity_torques
+
+        # Copy the current generalized configuration.
+        self.gravity_data.qpos[:] = data.qpos
+
+        # Remove velocity-dependent dynamic effects.
+        self.gravity_data.qvel[:] = 0.0
+
+        # Evaluate the dynamics without advancing simulation time.
+        mujoco.mj_forward(self.model, self.gravity_data)
+
+        # Compensate gravity only for the six UR5 arm joints.
+        gravity_torques[:6] = self.gravity_data.qfrc_bias[self.qvel_ids[:6]]
+
+        return gravity_torques
+
     def compute_torques(self, data):
 
         joint_pos, joint_vel = self.get_joint_state(data)
@@ -134,7 +161,13 @@ class JointPDController:
         pos_error = self.target_pos - joint_pos
         vel_error = self.target_vel - joint_vel
 
-        torques = self.kp * pos_error + self.kd * vel_error
+        pd_torques = self.kp * pos_error + self.kd * vel_error
+
+        gravity_torques = self.compute_gravity_torques(data)
+
+        self.last_gravity_torque[:] = gravity_torques
+
+        torques = pd_torques + gravity_torques
 
         return np.clip(torques, self.ctrl_min, self.ctrl_max)
 
