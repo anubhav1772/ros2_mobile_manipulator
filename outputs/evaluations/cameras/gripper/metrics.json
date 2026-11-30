@@ -1,0 +1,43 @@
+{
+  "gripper_rmse_rad": 6.454758689800745e-05,
+  "max_gripper_error_rad": 0.00011721316803603443,
+  "max_arm_error_rad": 0.0019247255962435293,
+  "max_mimic_error_rad": 7.1028084829283245e-06,
+  "max_reference_speed_rad_s": 0.4643125,
+  "max_actual_speed_rad_s": 0.4645140262459368,
+  "max_gripper_torque_nm": 0.0002408550929554845,
+  "max_base_xy_displacement_m": 9.533671018486175e-05,
+  "max_joint_limit_violation_rad": 0.0,
+  "gripper_saturation_fraction": 0.0,
+  "completed": true,
+  "elapsed_simulation_time_s": 10.00000000000073,
+  "checkpoints": {
+    "open": {
+      "time_s": 4.9999999999999485,
+      "position_rad": 0.05000163911712078,
+      "error_rad": -1.6391171207344457e-06,
+      "velocity_rad_s": -9.91359695903851e-07
+    },
+    "closed": {
+      "time_s": 10.00000000000073,
+      "position_rad": 0.7929002005804536,
+      "error_rad": -2.005804535798461e-07,
+      "velocity_rad_s": 4.317149195632584e-06
+    }
+  },
+  "internal_contact_pairs": [],
+  "checks": {
+    "completed": true,
+    "gripper_peak_error": true,
+    "gripper_settled_error": true,
+    "arm_tracking": true,
+    "mimic_residual": true,
+    "reference_speed": true,
+    "actual_speed": true,
+    "no_internal_contacts": true,
+    "no_gripper_saturation": true,
+    "base_displacement": true,
+    "master_joint_range": true
+  },
+  "passed": true
+}
