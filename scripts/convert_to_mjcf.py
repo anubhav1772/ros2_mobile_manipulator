@@ -11,6 +11,8 @@ import mujoco
 import numpy as np
 import trimesh
 
+from camera_frames import add_mjcf_cameras, CAMERA_NAMES
+
 import re
 
 ACTUATED_JOINTS = {
@@ -356,6 +358,49 @@ def add_collision_exclusions(root):
 
     print(f"Added {count} collision exclusions")
 
+def convert_camera_visual_meshes(root, asset_dir):
+    """Convert high-resolution D435 visual STL meshes to OBJ."""
+
+    asset_dir = Path(asset_dir).resolve()
+    converted = {}
+
+    for link in root.findall("link"):
+        link_name = link.get("name")
+
+        for index, visual in enumerate(link.findall("visual")):
+            mesh_element = visual.find("geometry/mesh")
+
+            if mesh_element is None:
+                continue
+
+            mesh_path = asset_dir / mesh_element.get("filename")
+
+            if mesh_path.name not in ("d435_housing.stl", "d435_front.stl"):
+                continue
+
+            if mesh_path not in converted:
+                mesh = trimesh.load(mesh_path, force="mesh")
+
+                if not isinstance(mesh, trimesh.Trimesh) or len(mesh.faces) == 0:
+                    raise ValueError(f"Invalid camera mesh: {mesh_path}")
+
+                obj_path = mesh_path.with_suffix(".obj")
+
+                mesh.export(obj_path, file_type="obj", include_color=False, include_texture=False)
+
+                converted[mesh_path] = obj_path
+
+                print(f"Converted: {mesh_path.name} -> {obj_path.name}")
+                print(f"  Vertices: {len(mesh.vertices)}")
+                print(f"  Faces: {len(mesh.faces)}")
+
+            mesh_element.set("filename", converted[mesh_path].relative_to(asset_dir).as_posix())
+
+            # Prevent duplicate MuJoCo geometry names.
+            visual.set("name", f"{link_name}_camera_visual_{index}")
+
+    print(f"Converted {len(converted)} unique camera visual meshes")
+
 
 def convert_urdf(input_file, include_visuals=False):
 
@@ -382,6 +427,7 @@ def convert_urdf(input_file, include_visuals=False):
     if include_visuals:
         convert_dae_meshes(root, input_file.parent)
         split_visual_meshes_by_material(root, input_file.parent)
+        convert_camera_visual_meshes(root, input_file.parent)
     else:
         remove_visuals(root)
 
@@ -420,6 +466,9 @@ def convert_urdf(input_file, include_visuals=False):
     # Exclude unintended internal collisions.
     add_collision_exclusions(mjcf_root)
 
+    # Restore fixed optical frames after URDF fixed-link fusion.
+    add_mjcf_cameras(root, mjcf_root)
+
     # Improve scene illumination.
     add_scene_lighting(mjcf_root)
 
@@ -447,6 +496,12 @@ def convert_urdf(input_file, include_visuals=False):
         raise ValueError(f"Expected {len(actuator_specs)} actuators, found {model.nu}")
 
     print("Actuator validation: PASSED")
+
+    expected_cameras = {name for name in CAMERA_NAMES if root.find(f"link[@name='{name}_optical_frame']") is not None}
+    actual_cameras = {model.camera(i).name for i in range(model.ncam)}
+    if actual_cameras != expected_cameras:
+        raise ValueError(f"Camera validation failed: {actual_cameras} != {expected_cameras}")
+    print(f"Camera validation: PASSED ({model.ncam} cameras)")
 
     converted_mass = float(np.sum(model.body_mass))
 

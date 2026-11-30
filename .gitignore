@@ -10,3 +10,20 @@ assets/**/*_temp.dae
 # MuJoCo generated binary models
 *.mjb
 MUJOCO_LOG.TXT
+
+# Unused portable manipulator variants
+assets/ridgeback_ur5*/portable/meshes/ur_description/ur3/
+assets/ridgeback_ur5*/portable/meshes/ur_description/ur3e/
+assets/ridgeback_ur5*/portable/meshes/ur_description/ur5e/
+assets/ridgeback_ur5*/portable/meshes/ur_description/ur10/
+assets/ridgeback_ur5*/portable/meshes/ur_description/ur10e/
+assets/ridgeback_ur5*/portable/meshes/ur_description/ur16e/
+assets/ridgeback_ur5*/portable/meshes/ur_description/ur20/
+assets/ridgeback_ur5*/portable/meshes/ur_description/ur30/
+
+# Unused gripper variants
+assets/ridgeback_ur5*/portable/meshes/robotiq_description/collision/2f_140/
+assets/ridgeback_ur5*/portable/meshes/robotiq_description/visual/2f_140/
+
+# Generated camera observation arrays
+outputs/evaluations/cameras/**/*.npz
