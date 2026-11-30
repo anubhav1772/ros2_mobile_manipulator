@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+    <model name="test_can">
+        <static>true</static>
+
+        <link name="body">
+            <visual name="visual">
+                <geometry>
+                    <cylinder>
+                        <radius>0.033</radius>
+                        <length>0.12</length>
+                    </cylinder>
+                </geometry>
+                <material>
+                    <ambient>0.8 0.05 0.05 1</ambient>
+                    <diffuse>0.8 0.05 0.05 1</diffuse>
+                </material>
+            </visual>
+
+            <collision name="collision">
+                <geometry>
+                    <cylinder>
+                        <radius>0.033</radius>
+                        <length>0.12</length>
+                    </cylinder>
+                </geometry>
+            </collision>
+        </link>
+    </model>
+</sdf>
