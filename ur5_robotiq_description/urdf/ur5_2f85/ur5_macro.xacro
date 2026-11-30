@@ -492,7 +492,7 @@
       <inertial>
         <origin xyz="2.073e-05   1.45286e-03  -1.1049e-03" rpy="0 0 0" />
         <mass value="0.168" />
-        <inertia ixx="6.69695624e-05" ixy="5.21511788e-09" ixz="-2.74383009e-08" 
+        <inertia ixx="6.69695624e-05" ixy="5.21511788e-09" ixz="-2.74383009e-08"
                  iyy="7.85088161e-05" iyz="5.41105193e-07" izz="1.41819717e-04"/>
       </inertial>
     </link>
@@ -502,7 +502,7 @@
       <parent link="${tf_prefix}tool0"/>
       <child link="robotiq_coupler"/>
     </joint>
-    
+
     <gazebo reference="robotiq_coupler">
       <mu1>0.9</mu1>
       <mu2>0.9</mu2>
@@ -512,22 +512,40 @@
     <!-- Grippers -->
     <xacro:if value="${gripper_name != 'robotiq_2f_85' and gripper_name != 'robotiq_2f_140'}">
       <xacro:include filename="$(find ur5_robotiq_description)/urdf/ur5_2f85/ur5_ros2_control.xacro"/>
-      <xacro:ur5_ros2_control 
+      <xacro:ur5_ros2_control
           tf_prefix="${tf_prefix}"
           initial_positions="${initial_positions}"/>
     </xacro:if>
-    <xacro:if value="${gripper_name == 'robotiq_2f_85'}">
+    <!-- <xacro:if value="${gripper_name == 'robotiq_2f_85'}">
       <xacro:include filename="$(find ur5_robotiq_description)/urdf/ur5_2f85/ur5_2f85_ros2_control.xacro"/>
       <xacro:ur5_2f85_ros2_control
           tf_prefix="${tf_prefix}"
           robot_name="${name}"
           initial_positions="${initial_positions}"/>
       <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_couple_macro.urdf.xacro" />
-      <xacro:robotiq_gripper prefix="" parent="${tf_prefix}tool0">
-        <origin xyz="0 0 0.004" rpy="0 0 ${-pi/2.0}" />
-        <!-- <origin rpy="0.0 ${pi} 0.0" xyz="0.0 0.0 -0.036" /> -->
-        <!-- <origin xyz="0 0 0.004" rpy="0 0 ${pi}"/> -->
+      <xacro:robotiq_gripper prefix="" parent="${tf_prefix}tool0" generate_ros2_control="false">
+          <origin xyz="0 0 0.004" rpy="0 0 ${-pi/2.0}"/>
       </xacro:robotiq_gripper>
+    </xacro:if> -->
+    <xacro:if value="${gripper_name == 'robotiq_2f_85'}">
+        <xacro:include filename="$(find ur5_robotiq_description)/urdf/ur5_2f85/ur5_2f85_ros2_control.xacro"/>
+        <xacro:ur5_2f85_ros2_control
+            tf_prefix="${tf_prefix}"
+            robot_name="${name}"
+            initial_positions="${initial_positions}"/>
+        <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_couple_macro.urdf.xacro"/>
+        <!-- Gazebo Fortress / DART joint-limit locking workaround -->
+        <xacro:property name="gripper_knuckle_limit_margin" value="0.0"/>
+        <xacro:if value="${sim_ignition}">
+            <xacro:property name="gripper_knuckle_limit_margin" value="0.02"/>
+        </xacro:if>
+        <xacro:robotiq_gripper prefix="" parent="${tf_prefix}tool0"
+            generate_ros2_control="false"
+            knuckle_limit_margin="${gripper_knuckle_limit_margin}">
+            <!-- <origin xyz="0 0 0.004" rpy="0 0 ${-pi/2.0}"/> -->
+            <!-- Rotates the gripper by +90° around the tool's local Z-axis -->
+            <origin xyz="0 0 0.004" rpy="0 0 0"/>
+        </xacro:robotiq_gripper>
     </xacro:if>
     <!-- <xacro:if value="${gripper_name == 'robotiq_2f_140'}">
       <xacro:include filename="$(find ur5_robotiq_description)/urdf/ur5_2f85/kr70_r2100_2f140_ros2_control.xacro"/>

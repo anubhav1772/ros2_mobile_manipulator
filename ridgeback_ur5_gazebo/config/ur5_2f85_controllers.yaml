@@ -26,7 +26,7 @@ manipulator_controller:
     state_interfaces:
       - position
       - velocity
-      
+
 robotiq_2f85_controller:
   ros__parameters:
     joints:
@@ -36,7 +36,12 @@ robotiq_2f85_controller:
     state_interfaces:
       - position
       - velocity
-
+    constraints:
+      stopped_velocity_tolerance: 0.02
+      goal_time: 3.0
+      robotiq_85_left_knuckle_joint:
+        trajectory: 0.1
+        goal: 0.01
 
 # controller_manager:
 #   ros__parameters:
@@ -50,7 +55,7 @@ robotiq_2f85_controller:
 
 #     gripper_controller:
 #       # type: forward_command_controller/ForwardCommandController
-#       type: joint_trajectory_controller/JointTrajectoryController 
+#       type: joint_trajectory_controller/JointTrajectoryController
 
 # joint_state_broadcaster:
 #   ros__parameters:
