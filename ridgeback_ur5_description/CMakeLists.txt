@@ -9,7 +9,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 
 install(
-  DIRECTORY urdf scripts
+  DIRECTORY urdf scripts meshes
   DESTINATION share/${PROJECT_NAME}
 )
 

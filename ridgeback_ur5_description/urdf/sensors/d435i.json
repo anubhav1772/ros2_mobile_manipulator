@@ -1,0 +1,25 @@
+{
+  "width": 320,
+  "height": 180,
+  "hfov_deg": 69.0,
+  "rate_hz": 20,
+  "near_m": 0.05,
+  "far_m": 5.0,
+  "color_offset_y_m": 0.015,
+  "mounts": {
+    "base_d435i": {
+      "xyz": [0.38, 0.0, 0.40],
+      "rpy": [0.0, 0.174532925199433, 0.0],
+      "bracket_length_m": 0.20,
+      "bracket_width_m": 0.035,
+      "bracket_mass_kg": 0.15
+    },
+    "wrist_d435i": {
+        "xyz": [0.0, -0.07425, -0.01810],
+        "rpy": [0.0, -1.1344640138, 1.5707963268],
+        "bracket_length_m": 0.040,
+        "bracket_width_m": 0.025,
+        "bracket_mass_kg": 0.0175
+    }
+  }
+}

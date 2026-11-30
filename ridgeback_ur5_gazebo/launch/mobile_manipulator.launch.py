@@ -11,6 +11,7 @@ from launch.actions import (
     LogInfo,
     RegisterEventHandler,
 )
+from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, FindExecutable, LaunchConfiguration
@@ -36,6 +37,7 @@ def generate_launch_description():
     y = LaunchConfiguration("position_y")
     z = LaunchConfiguration("position_z")
     yaw = LaunchConfiguration("orientation_yaw")
+    enable_cameras = LaunchConfiguration("enable_cameras")
 
     # Generate robot description
     description = Command([
@@ -43,6 +45,8 @@ def generate_launch_description():
         " ridgeback_legacy_gazebo:=false",
         " ridgeback_accessories:=false",
         " controller_file:=", controller_file,
+        " enable_cameras:=", enable_cameras,
+        " sim_ignition:=true",
     ])
 
     robot_description = ParameterValue(description, value_type=str)
@@ -86,8 +90,21 @@ def generate_launch_description():
             "/cmd_vel@geometry_msgs/msg/Twist]ignition.msgs.Twist",
             "/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock",
             "/ridgeback/base_joint_states@sensor_msgs/msg/JointState[ignition.msgs.Model",
+            "/ridgeback/gripper_joint_states@sensor_msgs/msg/JointState[ignition.msgs.Model",
         ],
         remappings=[("/ridgeback/base_joint_states", "/joint_states")],
+    )
+
+    # Camera topics are bridged only for the camera-enabled configuration.
+    camera_bridge = Node(
+        package="ros_gz_bridge", executable="parameter_bridge", name="d435i_bridge",
+        condition=IfCondition(enable_cameras), output="screen",
+        arguments=[f"/{name}/{topic}@{ros_type}[{ign_type}"
+                   for name in ("base_d435i", "wrist_d435i")
+                   for topic, ros_type, ign_type in (
+                       ("image", "sensor_msgs/msg/Image", "ignition.msgs.Image"),
+                       ("depth_image", "sensor_msgs/msg/Image", "ignition.msgs.Image"),
+                       ("camera_info", "sensor_msgs/msg/CameraInfo", "ignition.msgs.CameraInfo"))],
     )
 
     # Controller spawner
@@ -143,6 +160,7 @@ def generate_launch_description():
             "ridgeback_description",
             "ur5_robotiq_description",
             "robotiq_description",
+            "realsense2_description",
         )
     })
 
@@ -157,12 +175,14 @@ def generate_launch_description():
         DeclareLaunchArgument("position_y", default_value="0.0"),
         DeclareLaunchArgument("position_z", default_value="0.026"),
         DeclareLaunchArgument("orientation_yaw", default_value="0.0"),
+        DeclareLaunchArgument("enable_cameras", default_value="false"),
 
         *resource_paths,
 
         gazebo,
         state_publisher,
         bridge,
+        camera_bridge,
 
         *handlers,
 

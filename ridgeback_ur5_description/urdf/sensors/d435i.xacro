@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- Official RealSense description, nominal calibration. No hardware driver. -->
+  <xacro:include filename="$(find ridgeback_ur5_description)/urdf/sensors/_d435i_visual.urdf.xacro"/>
+
+  <xacro:macro name="d435i_camera" params="name parent cfg mount sim_ignition">
+    <!-- Mount frame is at the camera's bottom screw. The support extends
+         along local -Z toward the robot. Provisional rectangular bracket. -->
+    <xacro:property name="length" value="${mount['bracket_length_m']}"/>
+    <xacro:property name="sx" value="${mount['bracket_width_m']}"/>
+    <xacro:property name="sy" value="${mount['bracket_width_m']}"/>
+    <xacro:property name="m" value="${mount['bracket_mass_kg']}"/>
+    <link name="${name}_mount_link">
+      <visual>
+        <origin xyz="0 0 ${-length/2}" rpy="0 0 0"/>
+        <geometry><box size="${sx} ${sy} ${length}"/></geometry>
+        <material name="${name}_bracket_dark"><color rgba="0.18 0.18 0.2 1"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${-length/2}" rpy="0 0 0"/>
+        <geometry><box size="${sx} ${sy} ${length}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 ${-length/2}" rpy="0 0 0"/>
+        <mass value="${m}"/>
+        <inertia ixx="${m*(sy*sy+length*length)/12}" ixy="0" ixz="0"
+                 iyy="${m*(sx*sx+length*length)/12}" iyz="0" izz="${m*(sx*sx+sy*sy)/12}"/>
+      </inertial>
+    </link>
+    <joint name="${name}_mount_joint" type="fixed">
+      <parent link="${parent}"/><child link="${name}_mount_link"/>
+      <origin xyz="${mount['xyz'][0]} ${mount['xyz'][1]} ${mount['xyz'][2]}" rpy="${mount['rpy'][0]} ${mount['rpy'][1]} ${mount['rpy'][2]}"/>
+    </joint>
+
+    <xacro:sensor_d435i parent="${name}_mount_link" name="${name}" use_nominal_extrinsics="true" use_mesh="true">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:sensor_d435i>
+
+    <!-- Existing simulator API: ideal aligned RGB-D at the nominal RGB origin. -->
+    <link name="${name}_optical_frame"/>
+    <joint name="${name}_aligned_optical_joint" type="fixed">
+      <parent link="${name}_color_optical_frame"/><child link="${name}_optical_frame"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <xacro:if value="${sim_ignition}">
+      <!-- Attach sensor to physical camera body (+X forward).
+           Nominal color offset from the official D435 macro: +0.015 m in Y.
+           Verify against the installed version when expanding Xacro. -->
+      <gazebo reference="${name}_link">
+        <sensor name="${name}" type="rgbd_camera">
+          <pose>0 ${cfg['color_offset_y_m']} 0 0 0 0</pose>
+          <topic>/${name}</topic>
+          <ignition_frame_id>${name}_optical_frame</ignition_frame_id>
+          <always_on>true</always_on>
+          <update_rate>${cfg['rate_hz']}</update_rate>
+          <visualize>false</visualize>
+          <camera>
+            <horizontal_fov>${cfg['hfov_deg']*pi/180}</horizontal_fov>
+            <image><width>${cfg['width']}</width><height>${cfg['height']}</height><format>R8G8B8</format></image>
+            <clip><near>${cfg['near_m']}</near><far>${cfg['far_m']}</far></clip>
+            <depth_camera><clip><near>${cfg['near_m']}</near><far>${cfg['far_m']}</far></clip></depth_camera>
+          </camera>
+        </sensor>
+      </gazebo>
+    </xacro:if>
+  </xacro:macro>
+</robot>

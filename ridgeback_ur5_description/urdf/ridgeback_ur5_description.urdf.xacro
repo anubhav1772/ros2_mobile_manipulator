@@ -10,6 +10,7 @@
 
   <!-- Simulation configuration -->
   <xacro:arg name="sim_ignition" default="true"/>
+  <xacro:arg name="enable_cameras" default="false"/>
   <xacro:arg name="ridgeback_legacy_gazebo" default="false"/>
   <xacro:arg name="ridgeback_accessories" default="false"/>
 
@@ -52,6 +53,19 @@
 
   </xacro:ur_robot>
 
+  <!-- Optional onboard D435i camera pair (also exported without Gazebo). -->
+  <xacro:include filename="$(find ridgeback_ur5_description)/urdf/sensors/d435i.xacro"/>
+  <xacro:if value="$(arg enable_cameras)">
+    <xacro:property name="camera_config_file" value="$(find ridgeback_ur5_description)/urdf/sensors/d435i.json"/>
+    <xacro:property name="camera_cfg" value="${xacro.load_yaml(camera_config_file)}"/>
+    <xacro:d435i_camera name="base_d435i" parent="chassis_link" cfg="${camera_cfg}"
+                       mount="${camera_cfg['mounts']['base_d435i']}" sim_ignition="$(arg sim_ignition)"/>
+    <!-- <xacro:d435i_camera name="wrist_d435i" parent="$(arg tf_prefix)tool0" cfg="${camera_cfg}"
+                       mount="${camera_cfg['mounts']['wrist_d435i']}" sim_ignition="$(arg sim_ignition)"/> -->
+    <xacro:d435i_camera name="wrist_d435i" parent="$(arg tf_prefix)wrist_3_link" cfg="${camera_cfg}"
+                      mount="${camera_cfg['mounts']['wrist_d435i']}" sim_ignition="$(arg sim_ignition)"/>
+  </xacro:if>
+
   <!-- Ignition Gazebo simulation plugins -->
   <xacro:if value="$(arg sim_ignition)">
 
@@ -83,6 +97,18 @@
         <joint_name>front_right_wheel</joint_name>
         <joint_name>rear_left_wheel</joint_name>
         <joint_name>rear_right_wheel</joint_name>
+      </plugin>
+
+      <!-- Robotiq physical joint state diagnostics -->
+      <plugin filename="ignition-gazebo-joint-state-publisher-system"
+              name="ignition::gazebo::systems::JointStatePublisher">
+          <topic>/ridgeback/gripper_joint_states</topic>
+          <joint_name>robotiq_85_left_knuckle_joint</joint_name>
+          <joint_name>robotiq_85_right_knuckle_joint</joint_name>
+          <joint_name>robotiq_85_left_inner_knuckle_joint</joint_name>
+          <joint_name>robotiq_85_right_inner_knuckle_joint</joint_name>
+          <joint_name>robotiq_85_left_finger_tip_joint</joint_name>
+          <joint_name>robotiq_85_right_finger_tip_joint</joint_name>
       </plugin>
 
     </gazebo>
