@@ -6,7 +6,7 @@ The platform provides a foundation for cross-simulator robot modelling, coordina
 
 <h2>Cross-Simulator Visualization</h2>
 
-<table>
+<!--<table>
   <tr>
     <th>Gazebo / Ignition</th>
     <th>MuJoCo</th>
@@ -14,6 +14,21 @@ The platform provides a foundation for cross-simulator robot modelling, coordina
   <tr>
     <td width="50%"><img src="docs/media/gazebo_orbit.gif" width="100%" alt="Gazebo mobile manipulator"></td>
     <td width="50%"><img src="docs/media/mujoco_orbit.gif" width="100%" alt="MuJoCo mobile manipulator"></td>
+  </tr>
+</table>-->
+
+<table>
+  <tr>
+    <th>Gazebo/Ignition</th>
+    <th>MuJoCo</th>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/media/gazebo_orbit_camera.gif" width="100%">
+    </td>
+    <td width="50%">
+      <img src="docs/media/mujoco_orbit_camera.gif" width="100%">
+    </td>
   </tr>
 </table>
 
