@@ -1,0 +1,123 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:macro name="lidar_3d" params="name parent sim_ignition">
+
+  <link name="${name}_link">
+
+    <!-- Velodyne VLP-16 base housing -->
+    <visual name="${name}_base_visual_1">
+      <origin xyz="0 0 -0.0377" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://velodyne_description/meshes/VLP16_base_1.dae"/>
+      </geometry>
+    </visual>
+
+    <visual name="${name}_base_visual_2">
+      <origin xyz="0 0 -0.0377" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://velodyne_description/meshes/VLP16_base_2.dae"/>
+      </geometry>
+    </visual>
+
+    <!-- Velodyne scanning assembly -->
+    <visual name="${name}_scan_visual">
+      <origin xyz="0 0 -0.0377" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://velodyne_description/meshes/VLP16_scan.dae"/>
+      </geometry>
+    </visual>
+
+    <!-- Simplified physical collision geometry -->
+    <collision name="${name}_housing_collision">
+      <origin xyz="0 0 -0.00185" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.0516" length="0.0717"/>
+      </geometry>
+    </collision>
+
+    <!-- Mounting pedestal -->
+    <visual name="${name}_bracket_visual">
+      <origin xyz="0 0 -0.13135" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.04 0.04 0.1873"/>
+      </geometry>
+      <material name="${name}_bracket">
+        <color rgba="0.18 0.18 0.20 1"/>
+      </material>
+    </visual>
+
+    <collision name="${name}_bracket_collision">
+      <origin xyz="0 0 -0.13135" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.04 0.04 0.1873"/>
+      </geometry>
+    </collision>
+
+    <!-- Approximate combined inertia: sensor + mounting pedestal -->
+    <inertial>
+      <origin xyz="0 0 -0.02167" rpy="0 0 0"/>
+      <mass value="0.98"/>
+      <inertia ixx="0.00350" ixy="0" ixz="0"
+               iyy="0.00350" iyz="0" izz="0.00115"/>
+    </inertial>
+
+    </link>
+
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+      <origin xyz="0.38 0 0.445" rpy="0 0 0"/>
+    </joint>
+
+    <xacro:if value="${sim_ignition}">
+
+      <gazebo reference="${name}_link">
+
+        <sensor name="${name}" type="gpu_lidar">
+
+          <pose>0 0 0 0 0 0</pose>
+          <topic>/${name}</topic>
+          <ignition_frame_id>${name}_link</ignition_frame_id>
+
+          <always_on>true</always_on>
+          <update_rate>10</update_rate>
+          <visualize>false</visualize>
+
+          <ray>
+            <scan>
+
+              <horizontal>
+                <samples>720</samples>
+                <resolution>1</resolution>
+                <min_angle>${-pi}</min_angle>
+                <max_angle>${pi}</max_angle>
+              </horizontal>
+
+              <vertical>
+                <samples>16</samples>
+                <resolution>1</resolution>
+                <min_angle>${-15*pi/180}</min_angle>
+                <max_angle>${15*pi/180}</max_angle>
+              </vertical>
+
+            </scan>
+
+            <range>
+              <min>0.15</min>
+              <max>20.0</max>
+              <resolution>0.01</resolution>
+            </range>
+
+          </ray>
+
+        </sensor>
+
+      </gazebo>
+
+    </xacro:if>
+
+  </xacro:macro>
+
+</robot>

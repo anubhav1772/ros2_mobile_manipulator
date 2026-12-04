@@ -11,6 +11,9 @@
   <!-- Simulation configuration -->
   <xacro:arg name="sim_ignition" default="true"/>
   <xacro:arg name="enable_cameras" default="false"/>
+  <xacro:arg name="enable_base_camera" default="$(arg enable_cameras)"/>
+  <xacro:arg name="enable_wrist_camera" default="$(arg enable_cameras)"/>
+  <xacro:arg name="enable_3d_lidar" default="false"/>
   <xacro:arg name="ridgeback_legacy_gazebo" default="false"/>
   <xacro:arg name="ridgeback_accessories" default="false"/>
 
@@ -55,15 +58,37 @@
 
   <!-- Optional onboard D435i camera pair (also exported without Gazebo). -->
   <xacro:include filename="$(find ridgeback_ur5_description)/urdf/sensors/d435i.xacro"/>
-  <xacro:if value="$(arg enable_cameras)">
-    <xacro:property name="camera_config_file" value="$(find ridgeback_ur5_description)/urdf/sensors/d435i.json"/>
-    <xacro:property name="camera_cfg" value="${xacro.load_yaml(camera_config_file)}"/>
-    <xacro:d435i_camera name="base_d435i" parent="chassis_link" cfg="${camera_cfg}"
-                       mount="${camera_cfg['mounts']['base_d435i']}" sim_ignition="$(arg sim_ignition)"/>
-    <!-- <xacro:d435i_camera name="wrist_d435i" parent="$(arg tf_prefix)tool0" cfg="${camera_cfg}"
-                       mount="${camera_cfg['mounts']['wrist_d435i']}" sim_ignition="$(arg sim_ignition)"/> -->
-    <xacro:d435i_camera name="wrist_d435i" parent="$(arg tf_prefix)wrist_3_link" cfg="${camera_cfg}"
-                      mount="${camera_cfg['mounts']['wrist_d435i']}" sim_ignition="$(arg sim_ignition)"/>
+  <!-- Perception sensors -->
+
+  <xacro:include filename="$(find ridgeback_ur5_description)/urdf/sensors/d435i.xacro"/>
+  <xacro:include filename="$(find ridgeback_ur5_description)/urdf/sensors/lidar_3d.xacro"/>
+
+  <xacro:property name="camera_config_file"
+                  value="$(find ridgeback_ur5_description)/urdf/sensors/d435i.json"/>
+
+  <xacro:property name="camera_cfg"
+                  value="${xacro.load_yaml(camera_config_file)}"/>
+
+  <xacro:if value="$(arg enable_base_camera)">
+    <xacro:d435i_camera name="base_d435i"
+                       parent="chassis_link"
+                       cfg="${camera_cfg}"
+                       mount="${camera_cfg['mounts']['base_d435i']}"
+                       sim_ignition="$(arg sim_ignition)"/>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_wrist_camera)">
+    <xacro:d435i_camera name="wrist_d435i"
+                       parent="$(arg tf_prefix)wrist_3_link"
+                       cfg="${camera_cfg}"
+                       mount="${camera_cfg['mounts']['wrist_d435i']}"
+                       sim_ignition="$(arg sim_ignition)"/>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_3d_lidar)">
+    <xacro:lidar_3d name="front_lidar"
+                    parent="chassis_link"
+                    sim_ignition="$(arg sim_ignition)"/>
   </xacro:if>
 
   <!-- Ignition Gazebo simulation plugins -->

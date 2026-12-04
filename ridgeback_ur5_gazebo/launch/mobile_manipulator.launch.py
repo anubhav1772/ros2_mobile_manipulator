@@ -10,6 +10,7 @@ from launch.actions import (
     IncludeLaunchDescription,
     LogInfo,
     RegisterEventHandler,
+    TimerAction,
 )
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
@@ -39,6 +40,10 @@ def generate_launch_description():
     yaw = LaunchConfiguration("orientation_yaw")
     enable_cameras = LaunchConfiguration("enable_cameras")
 
+    enable_base_camera = LaunchConfiguration("enable_base_camera")
+    enable_wrist_camera = LaunchConfiguration("enable_wrist_camera")
+    enable_3d_lidar = LaunchConfiguration("enable_3d_lidar")
+
     # Generate robot description
     description = Command([
         FindExecutable(name="xacro"), " ", xacro_file,
@@ -47,6 +52,9 @@ def generate_launch_description():
         " controller_file:=", controller_file,
         " enable_cameras:=", enable_cameras,
         " sim_ignition:=true",
+        " enable_base_camera:=", enable_base_camera,
+        " enable_wrist_camera:=", enable_wrist_camera,
+        " enable_3d_lidar:=", enable_3d_lidar,
     ])
 
     robot_description = ParameterValue(description, value_type=str)
@@ -96,15 +104,36 @@ def generate_launch_description():
     )
 
     # Camera topics are bridged only for the camera-enabled configuration.
-    camera_bridge = Node(
-        package="ros_gz_bridge", executable="parameter_bridge", name="d435i_bridge",
-        condition=IfCondition(enable_cameras), output="screen",
-        arguments=[f"/{name}/{topic}@{ros_type}[{ign_type}"
-                   for name in ("base_d435i", "wrist_d435i")
-                   for topic, ros_type, ign_type in (
-                       ("image", "sensor_msgs/msg/Image", "ignition.msgs.Image"),
-                       ("depth_image", "sensor_msgs/msg/Image", "ignition.msgs.Image"),
-                       ("camera_info", "sensor_msgs/msg/CameraInfo", "ignition.msgs.CameraInfo"))],
+    def camera_bridge(name, enabled):
+        return Node(
+            package="ros_gz_bridge",
+            executable="parameter_bridge",
+            name=f"{name}_bridge",
+            condition=IfCondition(enabled),
+            output="screen",
+            arguments=[
+                f"/{name}/{topic}@{ros_type}[{ign_type}"
+                for topic, ros_type, ign_type in (
+                    ("image", "sensor_msgs/msg/Image", "ignition.msgs.Image"),
+                    ("depth_image", "sensor_msgs/msg/Image", "ignition.msgs.Image"),
+                    ("camera_info", "sensor_msgs/msg/CameraInfo", "ignition.msgs.CameraInfo"),
+                )
+            ],
+        )
+
+
+    base_camera_bridge = camera_bridge("base_d435i", enable_base_camera)
+    wrist_camera_bridge = camera_bridge("wrist_d435i", enable_wrist_camera)
+
+    lidar_bridge = Node(
+        package="ros_gz_bridge",
+        executable="parameter_bridge",
+        name="front_lidar_bridge",
+        condition=IfCondition(enable_3d_lidar),
+        output="screen",
+        arguments=[
+            "/front_lidar/points@sensor_msgs/msg/PointCloud2[ignition.msgs.PointCloudPacked",
+        ],
     )
 
     # Controller spawner
@@ -161,6 +190,7 @@ def generate_launch_description():
             "ur5_robotiq_description",
             "robotiq_description",
             "realsense2_description",
+            "velodyne_description",
         )
     })
 
@@ -177,14 +207,20 @@ def generate_launch_description():
         DeclareLaunchArgument("orientation_yaw", default_value="0.0"),
         DeclareLaunchArgument("enable_cameras", default_value="false"),
 
+        DeclareLaunchArgument("enable_base_camera", default_value=enable_cameras),
+        DeclareLaunchArgument("enable_wrist_camera", default_value=enable_cameras),
+        DeclareLaunchArgument("enable_3d_lidar", default_value="false"),
+
         *resource_paths,
 
         gazebo,
         state_publisher,
         bridge,
-        camera_bridge,
+        base_camera_bridge,
+        wrist_camera_bridge,
+        lidar_bridge,
 
         *handlers,
 
-        spawn_robot,
+        TimerAction(period=20.0, actions=[spawn_robot]),
     ])
