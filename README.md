@@ -1,12 +1,12 @@
 # ROS 2 Mobile Manipulator
 
-A ROS 2-based mobile manipulation platform integrating the Clearpath Ridgeback omnidirectional base, Universal Robots UR5 manipulator, Robotiq 2F-85 gripper, and RealSense D435i RGB-D cameras.
+A ROS 2-based mobile manipulation platform integrating the Clearpath Ridgeback omnidirectional base, Universal Robots UR5 manipulator, Robotiq 2F-85 gripper, RealSense D435i RGB-D cameras, and a Velodyne VLP-16 3D LiDAR.
 
-The platform provides a foundation for cross-simulator robot modelling, coordinated mobile manipulation, and robot learning, with Gazebo and MuJoCo support and planned Isaac Lab integration.
+The platform provides a foundation for cross-simulator robot modelling, whole-body mobile manipulation, and robot learning. The long-term goal is language-conditioned object search, semantic navigation, and coordinated grasping through reinforcement learning and Vision-Language-Action (VLA) policies.
 
 <h2>Cross-Simulator Visualization</h2>
 
-<!--<table>
+<table>
   <tr>
     <th>Gazebo / Ignition</th>
     <th>MuJoCo</th>
@@ -15,22 +15,9 @@ The platform provides a foundation for cross-simulator robot modelling, coordina
     <td width="50%"><img src="docs/media/gazebo_orbit.gif" width="100%" alt="Gazebo mobile manipulator"></td>
     <td width="50%"><img src="docs/media/mujoco_orbit.gif" width="100%" alt="MuJoCo mobile manipulator"></td>
   </tr>
-</table>-->
-
-<table>
-  <tr>
-    <th>Gazebo/Ignition</th>
-    <th>MuJoCo</th>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/media/gazebo_orbit_camera.gif" width="100%">
-    </td>
-    <td width="50%">
-      <img src="docs/media/mujoco_orbit_camera.gif" width="100%">
-    </td>
-  </tr>
 </table>
+
+Recordings show previously generated robot configurations.
 
 ## Features
 
@@ -39,7 +26,8 @@ The platform provides a foundation for cross-simulator robot modelling, coordina
 - Omnidirectional base velocity control in Gazebo and portable URDF-to-MJCF asset generation.
 - Material-preserving mesh conversion, separate collision geometries, torque actuators, and gripper mimic constraints.
 - Joint-space PD control, optional arm gravity compensation, and velocity-aware quintic trajectories.
-- Base and wrist-mounted RGB-D cameras with consistent optical transforms across simulators.
+- Independently configurable front and wrist RGB-D cameras and an elevated Velodyne VLP-16 LiDAR in Gazebo.
+- Forward-facing nominal manipulator pose and explicit sensor optical frames.
 - Quantitative evaluation of free-space trajectories, gripper synchronization, camera extrinsics, and camera–gripper clearance.
 
 ## Platform and Simulator Support
@@ -49,25 +37,27 @@ The platform provides a foundation for cross-simulator robot modelling, coordina
 | Mobile base | Clearpath Ridgeback |
 | Manipulator | UR5 (6 actuated joints) |
 | Gripper | Robotiq 2F-85 (1 independent actuator) |
-| Perception | Two RealSense D435i RGB-D cameras, 320 × 180 |
+| RGB-D | Two Intel RealSense D435i cameras, 320 × 180 |
+| 3D LiDAR | Velodyne VLP-16 Puck, 16 channels (Gazebo) |
 | ROS environment | Ubuntu 22.04 / ROS 2 Humble |
 
 | Simulator | Format | Support |
 |---|---|---|
-| Ignition Gazebo Fortress | URDF / SDF | Base velocity control, arm/gripper trajectories, RGB-D |
-| MuJoCo | MJCF | Floating-base dynamics, arm/gripper torque control, RGB-D, validation |
+| Ignition Gazebo Fortress | URDF / SDF | Base velocity control, arm/gripper trajectories, RGB-D and GPU LiDAR (integration; validation pending) |
+| MuJoCo | MJCF | Floating-base dynamics, arm/gripper torque control and RGB-D (earlier assets) |
 | Isaac Sim / Isaac Lab | USD | Planned |
 
-Gazebo currently uses direct model velocity control for the base, rather than explicit mecanum wheel actuation. The MuJoCo base is passive. ROS 2 Jazzy / Gazebo Harmonic compatibility has not been validated.
+Gazebo currently uses direct model velocity control for the base, rather than explicit mecanum wheel actuation. The MuJoCo base is passive. The updated LiDAR-equipped Gazebo description has not yet been exported to MuJoCo. ROS 2 Jazzy / Gazebo Harmonic compatibility has not been validated.
 
 ## 1. Gazebo Simulation
 
 ### Workspace Setup
 
-Install ROS 2 Humble, Ignition Gazebo Fortress, the ROS–Gazebo bridge, `ign_ros2_control`, ROS 2 controllers, and robot description dependencies. The UR5 and camera descriptions require `ur_description` and `realsense2_description`; the standalone launch also imports `moveit_configs_utils`. Some package manifests retain legacy or newer Gazebo dependency names, so additional Humble-specific dependency setup may be necessary.
+Install ROS 2 Humble, Ignition Gazebo Fortress, the ROS–Gazebo bridge, `ign_ros2_control`, ROS 2 controllers, and robot description dependencies. Robot descriptions require `ur_description`, `realsense2_description` and `velodyne_description`; the standalone launch also imports `moveit_configs_utils`. Some package manifests retain legacy or newer Gazebo dependency names, so additional Humble-specific dependency setup may be necessary.
 
 ```bash
 source /opt/ros/humble/setup.bash
+sudo apt install ros-humble-velodyne-description
 mkdir -p ~/ros2_ws/src
 cd ~/ros2_ws/src
 git clone https://github.com/anubhav1772/ros2_mobile_manipulator.git
@@ -92,14 +82,26 @@ Explicit package paths avoid colcon stopping at the repository's root-level pack
 # Standalone fixed-base UR5 and gripper
 ros2 launch ridgeback_ur5_gazebo bringup.launch.py
 
-# Mobile manipulator without cameras
-ros2 launch ridgeback_ur5_gazebo mobile_manipulator.launch.py enable_cameras:=false
+# Mobile manipulator without perception sensors (default)
+ros2 launch ridgeback_ur5_gazebo mobile_manipulator.launch.py
 
-# Mobile manipulator with RGB-D cameras
-ros2 launch ridgeback_ur5_gazebo mobile_manipulator.launch.py enable_cameras:=true
+# Mobile manipulator with both RGB-D cameras and 3D LiDAR
+ros2 launch ridgeback_ur5_gazebo mobile_manipulator.launch.py \
+    enable_base_camera:=true enable_wrist_camera:=true enable_3d_lidar:=true
 ```
 
+| Launch argument | Default | Function |
+|---|---|---|
+| `enable_cameras` | `false` | Backward-compatible default for both cameras |
+| `enable_base_camera` | `enable_cameras` | Front RGB-D camera |
+| `enable_wrist_camera` | `enable_cameras` | Wrist RGB-D camera |
+| `enable_3d_lidar` | `false` | Velodyne VLP-16 sensor |
+
+Sensors can be enabled separately. Robot spawning is delayed by 20 seconds to mitigate Gazebo startup timeouts; this is a temporary timing-based workaround.
+
 ### Robot Control
+
+The base frame uses +X forward, +Y left and +Z up. The nominal UR5 configuration uses a shoulder pan angle of −π/2, aligning the gripper and wrist camera with the forward direction. The initial joint configuration is shared with the standalone arm.
 
 ```bash
 # Base velocity: forward, lateral, angular, stop (separate commands)
@@ -137,22 +139,22 @@ Use a Python virtual environment. The generated MJCF assets and runtime scripts 
 
 ### Asset Generation
 
-Two model variants are retained:
+Two previously generated model variants are retained as regression baselines:
 
 | Directory under `assets/` | Configuration |
 |---|---|
 | `ridgeback_ur5/` | Camera-free control baseline |
-| `ridgeback_ur5_camera/` | Camera-enabled robot |
+| `ridgeback_ur5_camera/` | Earlier camera-enabled robot (before front camera relocation and LiDAR integration) |
 
-Generate the camera-enabled variant with the ROS workspace sourced:
+To generate a new camera-enabled, LiDAR-free variant with the ROS workspace sourced, use a separate output directory to preserve the validated assets:
 
 ```bash
-ASSET=assets/ridgeback_ur5_camera
+ASSET=assets/ridgeback_ur5_camera_updated
 mkdir -p "$ASSET/urdf"
 
 xacro "$(ros2 pkg prefix --share ridgeback_ur5_description)/urdf/ridgeback_ur5_description.urdf.xacro" \
     sim_ignition:=false ridgeback_legacy_gazebo:=false \
-    ridgeback_accessories:=false enable_cameras:=true \
+    ridgeback_accessories:=false enable_cameras:=true enable_3d_lidar:=false \
     > "$ASSET/urdf/ridgeback_ur5.urdf"
 
 python scripts/export_urdf.py \
@@ -163,7 +165,7 @@ python scripts/convert_to_mjcf.py --input "$ASSET/portable/ridgeback_ur5.urdf"
 python scripts/convert_to_mjcf.py --input "$ASSET/portable/ridgeback_ur5.urdf" --visuals
 ```
 
-This produces `ridgeback_ur5_physics.xml` and `ridgeback_ur5.xml` in `portable/`. To generate a camera-free model, use a separate output directory and `enable_cameras:=false`. The existing baseline assets are retained for comparison with earlier experiments.
+This produces `ridgeback_ur5_physics.xml` and `ridgeback_ur5.xml` in `portable/`. To generate a camera-free model, use a separate output directory and `enable_cameras:=false`. The commands use the current Xacro geometry, not the historical camera mounting. Updated asset generation, LiDAR ray sensing in MuJoCo, and synchronization of the MuJoCo initialization pose with the new ROS home configuration remain pending.
 
 ### Visualization
 
@@ -171,7 +173,7 @@ This produces `ridgeback_ur5_physics.xml` and `ridgeback_ur5.xml` in `portable/`
 python scripts/view_mjcf.py --model assets/ridgeback_ur5_camera/portable/ridgeback_ur5.xml
 ```
 
-| MJCF parameter | Camera-free baseline | Camera-enabled |
+| MJCF parameter | Camera-free baseline | Earlier RGB-D baseline |
 |---|---:|---:|
 | Robot mass (kg) | 217.177 | 217.488 |
 | Generalized positions / velocities | 24 / 23 | 24 / 23 |
@@ -196,7 +198,7 @@ CAM=assets/ridgeback_ur5_camera/portable
 # Home-position dynamics
 python scripts/simulate_mjcf.py --model "$BASE/ridgeback_ur5_physics.xml" --headless --duration 10
 
-# Camera-enabled unloaded gripper cycle
+# Earlier camera-enabled unloaded gripper cycle
 python scripts/track_gripper.py --model "$CAM/ridgeback_ur5.xml" --viewer \
     --output outputs/evaluations/cameras/gripper/metrics.json
 
@@ -218,15 +220,45 @@ python scripts/track_arm.py --model "$BASE/ridgeback_ur5_physics.xml" --controll
 | UR5 coordinated tracking, pure PD (baseline) | Peak error 0.199388 rad | Failed |
 | UR5 coordinated tracking, PD + gravity (baseline) | Peak error 0.002311 rad | Passed |
 | Gripper cycle (camera-free baseline) | RMSE 7.34 × 10⁻⁵ rad | Passed |
-| Gripper cycle (camera-enabled) | RMSE 6.45 × 10⁻⁵ rad; peak mimic residual 7.10 × 10⁻⁶ rad | Passed |
+| Gripper cycle (earlier RGB-D baseline) | RMSE 6.45 × 10⁻⁵ rad; peak mimic residual 7.10 × 10⁻⁶ rad | Passed |
 
-Gravity compensation reduced the maximum arm tracking error by 98.84% on the original camera-free model without gain retuning. The camera-enabled gripper cycle completed with no unexpected internal contacts, joint-limit violations, or actuator saturation. Results are available in [`outputs/evaluations/`](outputs/evaluations/).
+Gravity compensation reduced the maximum arm tracking error by 98.84% on the original camera-free model without gain retuning. The earlier camera-enabled gripper cycle completed with no unexpected internal contacts, joint-limit violations, or actuator saturation. Results are available in [`outputs/evaluations/`](outputs/evaluations/).
 
-These are unloaded, free-space tests, not loaded grasping or real-hardware validation. Coordinated arm regression on the updated camera-enabled model remains pending.
+These are unloaded, free-space tests, not loaded grasping or real-hardware validation. Arm regression on the earlier RGB-D model and dynamics validation of the new sensor configuration remain pending.
 
-## 4. RGB-D Perception
+## 4. Perception
 
-The platform includes base and upper wrist-mounted D435i cameras using shared sensor configuration, explicit optical frames, and registered RGB-D observations. The simulation uses idealized depth sensing rather than a complete physical stereo/infrared sensor model.
+The front RGB-D camera supports semantic exploration, the LiDAR provides geometric observations, and the wrist RGB-D camera supports local object localization and grasping. Semantic mapping, navigation and learned manipulation are planned.
+
+| Sensor | Mount | Nominal configuration |
+|---|---|---|
+| Front D435i | Upper front chassis face | +X, 10° upward; 69° horizontal FOV |
+| Wrist D435i | UR5 wrist | Forward, 25° downward in nominal pose |
+| Velodyne VLP-16 | Elevated front deck | 360° horizontal, −15° to +15° vertical; 16 × 720 samples at 10 Hz |
+
+The LiDAR uses VLP-16 description meshes and native Gazebo GPU scanning with a simulation range of 0.15–20 m. The housing collision geometry, pedestal and inertia are approximations. RGB-D sensing is idealized rather than a physical stereo/infrared model; the LiDAR does not reproduce hardware firing sequences or packet-level behavior.
+
+### Gazebo Sensor Interfaces
+
+| Topic | ROS message |
+|---|---|
+| `/base_d435i/image`, `/wrist_d435i/image` | `sensor_msgs/msg/Image` |
+| `/base_d435i/depth_image`, `/wrist_d435i/depth_image` | `sensor_msgs/msg/Image` |
+| `/base_d435i/camera_info`, `/wrist_d435i/camera_info` | `sensor_msgs/msg/CameraInfo` |
+| `/front_lidar/points` | `sensor_msgs/msg/PointCloud2` |
+
+```bash
+ros2 run rqt_image_view rqt_image_view
+ros2 topic echo /front_lidar/points --once --field header
+ros2 topic hz /front_lidar/points
+ros2 run tf2_ros tf2_echo base_link front_lidar_link
+```
+
+Use RViz2 with a PointCloud2 display to inspect LiDAR observations. The nominal gripper and both camera directions have been verified via TF. LiDAR point-cloud output, mutual sensor occlusion, and arm workspace clearance still require validation.
+
+### Previous RGB-D Validation
+
+The following previews and metrics correspond to the earlier MuJoCo camera-enabled model, not the relocated front camera and LiDAR-equipped Gazebo model.
 
 <table>
   <tr><th>Base camera</th><th>Wrist camera</th></tr>
@@ -239,8 +271,6 @@ The platform includes base and upper wrist-mounted D435i cameras using shared se
     <td><img src="outputs/evaluations/cameras/mujoco_visual/wrist_d435i_depth_preview.png" width="100%" alt="Wrist depth preview"></td>
   </tr>
 </table>
-
-Inspect Gazebo camera topics under `/base_d435i/` and `/wrist_d435i/` with `rqt_image_view`. Each provides RGB, depth and camera information topics (`image`, `depth_image`, `camera_info`).
 
 ```bash
 python scripts/validate_mujoco_cameras.py \
@@ -258,7 +288,7 @@ python scripts/validate_mujoco_cameras.py \
 
 Clearance was evaluated at 201 sampled gripper configurations using the simplified collision geometries, with a provisional 5 mm acceptance threshold. This is not a continuous collision guarantee or full-arm workspace validation.
 
-See [Camera Integration](docs/camera_integration.md) for sensor configuration and validation procedures and [camera evaluation results](outputs/evaluations/cameras/) for recorded metrics.
+See [Camera Integration](docs/camera_integration.md) for the earlier camera configuration and validation procedures and [camera evaluation results](outputs/evaluations/cameras/) for recorded metrics.
 
 ## Repository Structure
 
@@ -279,13 +309,14 @@ docs/                           # Integration documentation and media
 - [x] Integrated robot description and ROS 2/Gazebo simulation.
 - [x] Portable URDF and MuJoCo MJCF generation.
 - [x] Joint-space control, gravity compensation and free-space trajectory validation.
-- [x] Base and wrist RGB-D integration across Gazebo and MuJoCo.
-- [ ] LiDAR integration and omnidirectional base dynamics.
+- [x] Base and wrist RGB-D integration across Gazebo and MuJoCo (initial configuration).
+- [x] Velodyne VLP-16 description and Gazebo sensor integration.
+- [ ] Final sensor validation, cross-simulator synchronization and omnidirectional base dynamics.
 - [ ] Cartesian control, coordinated mobile manipulation and grasping.
 - [ ] Isaac Sim / Isaac Lab integration and cross-simulator evaluation.
 - [ ] Reinforcement learning, teleoperation and imitation learning.
-- [ ] World models and Vision-Language-Action policies.
+- [ ] Language-conditioned object search, semantic navigation, world models and VLA policies.
 
 ## Acknowledgements
 
-This platform builds upon robot descriptions, meshes and software from Clearpath Robotics, Universal Robots, Robotiq, Intel RealSense, and the ROS community. Third-party assets remain subject to their respective upstream licences and attribution requirements.
+This platform builds upon robot descriptions, meshes and software from Clearpath Robotics, Universal Robots, Robotiq, Intel RealSense, Velodyne, the upstream `velodyne_description` maintainers, and the ROS community. Third-party assets remain subject to their respective upstream licences and attribution requirements.
