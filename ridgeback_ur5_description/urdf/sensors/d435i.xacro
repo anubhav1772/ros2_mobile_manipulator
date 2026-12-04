@@ -10,18 +10,25 @@
     <xacro:property name="sx" value="${mount['bracket_width_m']}"/>
     <xacro:property name="sy" value="${mount['bracket_width_m']}"/>
     <xacro:property name="m" value="${mount['bracket_mass_kg']}"/>
+
+    <xacro:property name="bracket_xyz" value="${mount.get('bracket_xyz', [0, 0, -length/2])}"/>
+    <xacro:property name="bracket_rpy" value="${mount.get('bracket_rpy', [0, 0, 0])}"/>
+
     <link name="${name}_mount_link">
       <visual>
-        <origin xyz="0 0 ${-length/2}" rpy="0 0 0"/>
+        <origin xyz="${bracket_xyz[0]} ${bracket_xyz[1]} ${bracket_xyz[2]}"
+                rpy="${bracket_rpy[0]} ${bracket_rpy[1]} ${bracket_rpy[2]}"/>
         <geometry><box size="${sx} ${sy} ${length}"/></geometry>
         <material name="${name}_bracket_dark"><color rgba="0.18 0.18 0.2 1"/></material>
       </visual>
       <collision>
-        <origin xyz="0 0 ${-length/2}" rpy="0 0 0"/>
+        <origin xyz="${bracket_xyz[0]} ${bracket_xyz[1]} ${bracket_xyz[2]}"
+                rpy="${bracket_rpy[0]} ${bracket_rpy[1]} ${bracket_rpy[2]}"/>
         <geometry><box size="${sx} ${sy} ${length}"/></geometry>
       </collision>
       <inertial>
-        <origin xyz="0 0 ${-length/2}" rpy="0 0 0"/>
+        <origin xyz="${bracket_xyz[0]} ${bracket_xyz[1]} ${bracket_xyz[2]}"
+                rpy="${bracket_rpy[0]} ${bracket_rpy[1]} ${bracket_rpy[2]}"/>
         <mass value="${m}"/>
         <inertia ixx="${m*(sy*sy+length*length)/12}" ixy="0" ixz="0"
                  iyy="${m*(sx*sx+length*length)/12}" iyz="0" izz="${m*(sx*sx+sy*sy)/12}"/>

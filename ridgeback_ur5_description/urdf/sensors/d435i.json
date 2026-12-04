@@ -8,11 +8,13 @@
   "color_offset_y_m": 0.015,
   "mounts": {
     "base_d435i": {
-      "xyz": [0.38, 0.0, 0.40],
-      "rpy": [0.0, 0.174532925199433, 0.0],
-      "bracket_length_m": 0.20,
-      "bracket_width_m": 0.035,
-      "bracket_mass_kg": 0.15
+        "xyz": [0.500, 0.0, 0.215],
+        "rpy": [0.0, -0.1745329252, 0.0],
+        "bracket_length_m": 0.060,
+        "bracket_width_m": 0.025,
+        "bracket_mass_kg": 0.040,
+        "bracket_xyz": [-0.031715, 0.0, -0.007101],
+        "bracket_rpy": [0.0, 1.745329252, 0.0]
     },
     "wrist_d435i": {
         "xyz": [0.0, -0.07425, -0.01810],
