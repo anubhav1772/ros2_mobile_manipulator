@@ -17,7 +17,7 @@ find_package(xacro REQUIRED)
 
 # Copy necessary files to designated locations in the project
 install (
-  DIRECTORY config launch models worlds
+  DIRECTORY config launch models worlds rviz
   DESTINATION share/${PROJECT_NAME}
 )
 

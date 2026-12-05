@@ -23,6 +23,7 @@
   <depend>ros2_controllers</depend>
   <depend>trajectory_msgs</depend>
   <depend>xacro</depend>
+  <exec_depend>rviz2</exec_depend>
   <exec_depend>gz_ros2_control_demos</exec_depend>
   <exec_depend>ridgeback_ur5_description</exec_depend>
   <exec_depend>ur5_robotiq_description</exec_depend>
