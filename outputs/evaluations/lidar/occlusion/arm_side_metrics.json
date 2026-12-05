@@ -1,0 +1,32 @@
+{
+  "total_nominal_rays": 11520,
+  "tolerance_m": 0.03,
+  "support_fraction": 0.9,
+  "shared_ray_direction_max_error_deg": 5.0509930079323e-06,
+  "counts": {
+    "closer": 224,
+    "farther": 410,
+    "lost": 436,
+    "gained": 260,
+    "unchanged": 6158,
+    "both_no_return": 4032,
+    "unstable": 0
+  },
+  "percentages_of_all_rays": {
+    "closer": 1.9444444444444444,
+    "farther": 3.5590277777777777,
+    "lost": 3.7847222222222223,
+    "gained": 2.2569444444444446,
+    "unchanged": 53.454861111111114,
+    "both_no_return": 35.0,
+    "unstable": 0.0
+  },
+  "forward_sector_detected_changes": {
+    "closer": 0,
+    "farther": 0,
+    "lost": 0,
+    "gained": 0
+  },
+  "potential_new_blockage_rays": 920,
+  "note": "Closer or newly finite returns may indicate added geometry; lost returns are ambiguous. Both-no-return rays are unobservable. This is a differential test, not absolute occlusion or a proof of clearance."
+}
