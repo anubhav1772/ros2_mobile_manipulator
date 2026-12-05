@@ -27,3 +27,5 @@ assets/ridgeback_ur5*/portable/meshes/robotiq_description/visual/2f_140/
 
 # Generated camera observation arrays
 outputs/evaluations/cameras/**/*.npz
+# Generated simulation evaluation data
+outputs/evaluations/
