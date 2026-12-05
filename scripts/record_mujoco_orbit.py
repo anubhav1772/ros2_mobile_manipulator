@@ -6,14 +6,7 @@ import mujoco
 import numpy as np
 
 
-DEFAULT_ARM_POS = {
-    "ur_arm_shoulder_pan_joint": -np.pi / 2, # 0.0
-    "ur_arm_shoulder_lift_joint": -1.57,
-    "ur_arm_elbow_joint": 0.0,
-    "ur_arm_wrist_1_joint": -1.57,
-    "ur_arm_wrist_2_joint": 0.0,
-    "ur_arm_wrist_3_joint": 0.0,
-}
+from mujoco_controller import JOINT_NAMES, home_position
 
 
 def initialize_robot(model, data):
@@ -23,12 +16,9 @@ def initialize_robot(model, data):
     # Floating-base configuration.
     data.joint("root_joint").qpos[:] = [0, 0, 0.0259, 1, 0, 0, 0]
 
-    # UR5 initial joint configuration.
-    for name, position in DEFAULT_ARM_POS.items():
+    # Initialize the arm and gripper from the same reference as the controller.
+    for name, position in zip(JOINT_NAMES, home_position(model)):
         data.joint(name).qpos[0] = position
-
-    # Robotiq gripper configuration.
-    data.joint("robotiq_85_left_knuckle_joint").qpos[0] = 0.7929
 
     # Initialize dependent gripper joints using equality constraints.
     for i in range(model.neq):

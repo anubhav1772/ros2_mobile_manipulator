@@ -9,7 +9,7 @@ import time
 import mujoco
 import numpy as np
 
-from mujoco_controller import JointPDController, DEFAULT_POSITION
+from mujoco_controller import JointPDController, DEFAULT_POSITION, home_position
 from record_mujoco_orbit import initialize_robot
 from simulate_mjcf import compute_mimic_errors, simulation_step
 from trajectory_generator import quintic_trajectory, minimum_quintic_duration
@@ -22,9 +22,9 @@ MOVE_DURATION = 3.0
 TOTAL_DURATION = 10.0
 
 
-def gripper_reference(t):
+def gripper_reference(t, home=DEFAULT_POSITION):
     """Hold [0,1], open [1,4], hold [4,5], close [5,8], hold [8,10]."""
-    q, dq, ddq = DEFAULT_POSITION.copy(), np.zeros_like(DEFAULT_POSITION), np.zeros_like(DEFAULT_POSITION)
+    q, dq, ddq = home.copy(), np.zeros_like(home), np.zeros_like(home)
     if t < 5.0:
         q[-1], dq[-1], ddq[-1] = quintic_trajectory(CLOSED, OPEN, t - 1.0, MOVE_DURATION)
     else:
@@ -65,6 +65,7 @@ def run(model_path, timestep=0.0005, show_viewer=False):
     data = mujoco.MjData(model)
     controller = JointPDController(model)
     initialize_robot(model, data)
+    home = home_position(model)
 
     if model.nu != 7 or model.neq != 5:
         raise ValueError(f"Expected 7 actuators and 5 equality constraints, got {model.nu} and {model.neq}")
@@ -107,7 +108,7 @@ def run(model_path, timestep=0.0005, show_viewer=False):
             if viewer is not None and not viewer.is_running():
                 break
             t = float(data.time)
-            q_des, dq_des, _ = gripper_reference(t)
+            q_des, dq_des, _ = gripper_reference(t, home)
             controller.set_target(q_des, dq_des)
             # Refresh contacts and derived quantities at the sampled state.
             mujoco.mj_forward(model, data)

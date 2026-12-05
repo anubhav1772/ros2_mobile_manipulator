@@ -57,6 +57,14 @@ DEFAULT_KD = np.array([
 ])
 
 
+def home_position(model):
+    """Keep the historical home for old assets; use forward home for perception assets."""
+    q = DEFAULT_POSITION.copy()
+    if mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "front_lidar") >= 0:
+        q[0] = -np.pi / 2
+    return q
+
+
 class JointPDController:
 
     def __init__(self, model, gravity_compensation=False):
@@ -95,7 +103,7 @@ class JointPDController:
         self.kp = DEFAULT_KP.copy()
         self.kd = DEFAULT_KD.copy()
 
-        self.target_pos = DEFAULT_POSITION.copy()
+        self.target_pos = home_position(model)
         self.target_vel = np.zeros(len(JOINT_NAMES))
 
         self.ctrl_min = model.actuator_ctrlrange[self.actuator_ids, 0].copy()

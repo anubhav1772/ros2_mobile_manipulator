@@ -43,10 +43,12 @@ def main():
     # Check attachment at home and after independent base/wrist perturbations.
     reference = data.qpos.copy()
     report = {n: {'max_position_error_m': 0., 'max_rotation_matrix_error': 0.} for n in CAMERA_NAMES}
-    for case in ('home', 'base_shift', 'wrist_rotation'):
+    for case in ('home', 'base_shift', 'base_yaw', 'wrist_rotation'):
         data.qpos[:] = reference
         if case == 'base_shift':
             data.joint('root_joint').qpos[0] += 0.1
+        elif case == 'base_yaw':
+            data.joint('root_joint').qpos[3:] = [np.cos(0.2), 0., 0., np.sin(0.2)]
         elif case == 'wrist_rotation':
             data.joint('ur_arm_wrist_3_joint').qpos[0] += 0.15
         mujoco.mj_forward(model, data)

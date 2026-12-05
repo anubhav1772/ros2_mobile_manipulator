@@ -9,7 +9,7 @@ import time
 import mujoco
 import numpy as np
 
-from mujoco_controller import JointPDController, DEFAULT_POSITION, JOINT_NAMES
+from mujoco_controller import JointPDController, DEFAULT_POSITION, JOINT_NAMES, home_position
 from record_mujoco_orbit import initialize_robot
 from simulate_mjcf import compute_mimic_errors, simulation_step
 from trajectory_generator import quintic_trajectory, minimum_quintic_duration
@@ -24,11 +24,11 @@ TOTAL_DURATION = 13.0
 WHEEL_BODIES = {"front_left_wheel_link", "front_right_wheel_link", "rear_left_wheel_link", "rear_right_wheel_link"}
 
 
-def arm_reference(t, goal=GOAL):
+def arm_reference(t, goal=GOAL, home=HOME):
     """Home [0,1], move [1,5], hold [5,7], return [7,11], hold [11,13]."""
     if t < 7.0:
-        return quintic_trajectory(HOME, goal, t - 1.0, MOVE_DURATION)
-    return quintic_trajectory(goal, HOME, t - 7.0, MOVE_DURATION)
+        return quintic_trajectory(home, goal, t - 1.0, MOVE_DURATION)
+    return quintic_trajectory(goal, home, t - 7.0, MOVE_DURATION)
 
 
 def unexpected_contacts(model, data):
@@ -43,20 +43,20 @@ def unexpected_contacts(model, data):
     return pairs
 
 
-def preflight(model, controller, goal):
+def preflight(model, controller, goal, home):
     """Sample reference poses with a stationary base; not a continuous collision proof."""
     probe = mujoco.MjData(model)
     initialize_robot(model, probe)
     pairs = set()
     for t in np.linspace(0.0, MOVE_DURATION, 201):
-        q, _, _ = quintic_trajectory(HOME, goal, t, MOVE_DURATION)
+        q, _, _ = quintic_trajectory(home, goal, t, MOVE_DURATION)
         probe.qpos[controller.qpos_ids[:6]] = q[:6]
         mujoco.mj_forward(model, probe)
         pairs.update(unexpected_contacts(model, probe))
     return sorted(pairs)
 
 
-def run(model_path, timestep=0.0005, show_viewer=False, goal=GOAL, trajectory_path=None, controller_mode="pd"):
+def run(model_path, timestep=0.0005, show_viewer=False, goal=None, trajectory_path=None, controller_mode="pd"):
     model = mujoco.MjModel.from_xml_path(str(model_path))
     model.opt.timestep = timestep
     data = mujoco.MjData(model)
@@ -66,22 +66,27 @@ def run(model_path, timestep=0.0005, show_viewer=False, goal=GOAL, trajectory_pa
         raise ValueError(f"Unsupported controller mode: {controller_mode}")
     controller = JointPDController(model, gravity_compensation=(controller_mode == "pd_gravity"))
     initialize_robot(model, data)
+    home = home_position(model)
+    if goal is None:
+        goal = GOAL.copy()
+        # Preserve the historical 0.3 rad relative pan displacement.
+        goal[0] += home[0] - HOME[0]
     goal = np.asarray(goal, dtype=float)
-    if goal.shape != (7,) or not np.all(np.isfinite(goal)) or goal[-1] != HOME[-1]:
+    if goal.shape != (7,) or not np.all(np.isfinite(goal)) or goal[-1] != home[-1]:
         raise ValueError("Goal must contain seven finite joint positions, with gripper fixed at home")
     limited = model.jnt_limited[controller.joint_ids].astype(bool)
     lower, upper = model.jnt_range[controller.joint_ids].T
-    for pose in (HOME, goal):
+    for pose in (home, goal):
         if np.any((pose[limited] < lower[limited]) | (pose[limited] > upper[limited])):
             raise ValueError("Reference endpoint is outside a joint range")
-    minimum_duration = minimum_quintic_duration(HOME, goal, SPEED_LIMITS)
+    minimum_duration = minimum_quintic_duration(home, goal, SPEED_LIMITS)
     if MOVE_DURATION < minimum_duration:
         raise ValueError(f"Move duration must be >= {minimum_duration:.4f} s")
     print(f"Controller mode: {controller_mode}")
-    print(f"Home: {HOME}\nGoal: {goal}")
+    print(f"Home: {home}\nGoal: {goal}")
     print(f"Minimum move duration: {minimum_duration:.4f} s; using {MOVE_DURATION:.1f} s")
     print(f"Mimic solref: {model.eq_solref.tolist()}\nPhysics timestep: {model.opt.timestep:g} s")
-    preflight_pairs = preflight(model, controller, goal)
+    preflight_pairs = preflight(model, controller, goal, home)
     print(f"Reference collision preflight (201 poses): {preflight_pairs or 'clear'}")
     if preflight_pairs:
         return dict(completed=False, preflight_contact_pairs=preflight_pairs, checks={"reference_collision_free": False}, passed=False)
@@ -113,7 +118,7 @@ def run(model_path, timestep=0.0005, show_viewer=False, goal=GOAL, trajectory_pa
             if viewer is not None and not viewer.is_running():
                 break
             t = float(data.time)
-            q_des, dq_des, _ = arm_reference(t, goal)
+            q_des, dq_des, _ = arm_reference(t, goal, home)
             controller.set_target(q_des, dq_des)
             mujoco.mj_forward(model, data)
             q, dq = controller.get_joint_state(data)
@@ -227,7 +232,7 @@ def main():
         parser.error("Timestep must be positive and finite")
     if args.trajectory is not None and args.trajectory.suffix != ".npz":
         parser.error("Trajectory path must end in .npz")
-    goal = GOAL if args.goal is None else np.array([*args.goal, HOME[-1]])
+    goal = None if args.goal is None else np.array([*args.goal, HOME[-1]])
     metrics = run(args.model, args.timestep, args.viewer, goal, args.trajectory, args.controller)
     report = json.dumps(metrics, indent=2, allow_nan=False)
     print("\nCoordinated arm validation:\n" + report)
