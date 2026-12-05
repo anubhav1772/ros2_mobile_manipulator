@@ -56,10 +56,7 @@
 
   </xacro:ur_robot>
 
-  <!-- Optional onboard D435i camera pair (also exported without Gazebo). -->
-  <xacro:include filename="$(find ridgeback_ur5_description)/urdf/sensors/d435i.xacro"/>
   <!-- Perception sensors -->
-
   <xacro:include filename="$(find ridgeback_ur5_description)/urdf/sensors/d435i.xacro"/>
   <xacro:include filename="$(find ridgeback_ur5_description)/urdf/sensors/lidar_3d.xacro"/>
 
