@@ -1,0 +1,36 @@
+{
+  "model": "assets/ridgeback_ur5_perception/portable/ridgeback_ur5_physics.xml",
+  "timestep_s": 0.0005,
+  "home_rad": [
+    -1.5707963267948966,
+    -1.57,
+    0.0,
+    -1.57,
+    0.0,
+    0.0,
+    0.7929
+  ],
+  "simulated_time_s": 10.00000000000073,
+  "peak_arm_error_rad": 2.4503960426953254e-05,
+  "peak_gripper_error_rad": 0.00012745629110855194,
+  "peak_mimic_error_rad": 4.78785876901755e-05,
+  "max_base_xy_displacement_m": 5.1781034722127996e-05,
+  "max_base_z_change_m": 0.00031880570862106994,
+  "max_base_tilt_deg": 0.02388243717021597,
+  "saturated_steps": 0,
+  "unexpected_contact_pairs": [],
+  "error": null,
+  "checks": {
+    "initialized_at_reference": true,
+    "completed": true,
+    "arm_tracking": true,
+    "gripper_tracking": true,
+    "mimic_residual": true,
+    "base_xy_drift": true,
+    "base_z_change": true,
+    "base_tilt": true,
+    "no_unexpected_contacts": true,
+    "no_torque_saturation": true
+  },
+  "passed": true
+}

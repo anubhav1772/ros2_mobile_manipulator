@@ -1,0 +1,74 @@
+{
+  "model": "assets/ridgeback_ur5_perception/portable/ridgeback_ur5.xml",
+  "mujoco_version": "3.17.0",
+  "geometry": "visual",
+  "dimensions": {
+    "nq": 24,
+    "nv": 23,
+    "nu": 7,
+    "neq": 5,
+    "ncam": 2
+  },
+  "mass_urdf_kg": 218.35826427304002,
+  "mass_mjcf_kg": 218.35826240000006,
+  "mass_error_kg": 1.8730399631294858e-06,
+  "lidar_frame": {
+    "parent": "base_link",
+    "parent_matches": true,
+    "max_position_error_m": 0.0,
+    "max_rotation_matrix_error": 0.0,
+    "T_parent_lidar": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.38
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.445
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "passed": true
+  },
+  "panel_summary": {
+    "front": {
+      "min_hit_coverage": 1.0,
+      "worst_p95_m": 4.440892098500626e-16
+    },
+    "left": {
+      "min_hit_coverage": 1.0,
+      "worst_p95_m": 2.220446049250313e-16
+    },
+    "right": {
+      "min_hit_coverage": 1.0,
+      "worst_p95_m": 2.220446049250313e-16
+    }
+  },
+  "valid_fraction": 0.5774305555555556,
+  "robot_hit_fraction": 0.08819444444444445,
+  "mean_scan_wall_s": 0.12982648399823424,
+  "scans": 3,
+  "checks": {
+    "dimensions": true,
+    "mass": true,
+    "lidar_frame": true,
+    "camera_names": true,
+    "range_accuracy": true
+  },
+  "passed": true
+}
