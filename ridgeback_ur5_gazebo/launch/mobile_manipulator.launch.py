@@ -31,7 +31,8 @@ def generate_launch_description():
     # Robot and simulation configuration
     xacro_file = str(description_dir / "urdf/ridgeback_ur5_description.urdf.xacro")
     controller_file = str(sim_dir / "config/ur5_2f85_controllers.yaml")
-    world = str(sim_dir / "worlds/empty_world.sdf")
+    # world = str(sim_dir / "worlds/empty_world.sdf")
+
 
     # Initial robot position
     x = LaunchConfiguration("position_x")
@@ -39,10 +40,10 @@ def generate_launch_description():
     z = LaunchConfiguration("position_z")
     yaw = LaunchConfiguration("orientation_yaw")
     enable_cameras = LaunchConfiguration("enable_cameras")
-
     enable_base_camera = LaunchConfiguration("enable_base_camera")
     enable_wrist_camera = LaunchConfiguration("enable_wrist_camera")
     enable_3d_lidar = LaunchConfiguration("enable_3d_lidar")
+    world = LaunchConfiguration("world")
 
     # Generate robot description
     description = Command([
@@ -206,11 +207,11 @@ def generate_launch_description():
         DeclareLaunchArgument("position_z", default_value="0.026"),
         DeclareLaunchArgument("orientation_yaw", default_value="0.0"),
         DeclareLaunchArgument("enable_cameras", default_value="false"),
-
         DeclareLaunchArgument("enable_base_camera", default_value=enable_cameras),
         DeclareLaunchArgument("enable_wrist_camera", default_value=enable_cameras),
         DeclareLaunchArgument("enable_3d_lidar", default_value="false"),
-
+        DeclareLaunchArgument("world", default_value=str(sim_dir / "worlds/empty_world.sdf")),
+        
         *resource_paths,
 
         gazebo,
