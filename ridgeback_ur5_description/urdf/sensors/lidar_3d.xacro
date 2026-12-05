@@ -56,11 +56,19 @@
     </collision> -->
 
     <!-- Approximate combined inertia: sensor + mounting pedestal -->
-    <inertial>
+    <!-- <inertial>
       <origin xyz="0 0 -0.02167" rpy="0 0 0"/>
       <mass value="0.98"/>
       <inertia ixx="0.00350" ixy="0" ixz="0"
                iyy="0.00350" iyz="0" izz="0.00115"/>
+    </inertial> -->
+
+    <!-- Approximate sensor-only inertia -->
+    <inertial>
+      <origin xyz="0 0 -0.00185" rpy="0 0 0"/>
+      <mass value="0.83"/>
+      <inertia ixx="0.000908" ixy="0" ixz="0"
+               iyy="0.000908" iyz="0" izz="0.001105"/>
     </inertial>
 
   </link>
@@ -154,3 +162,4 @@
   </xacro:macro>
 
 </robot>
+
