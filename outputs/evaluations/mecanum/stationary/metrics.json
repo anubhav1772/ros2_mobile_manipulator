@@ -1,0 +1,75 @@
+{
+  "model": "assets/ridgeback_ur5_actuated/portable/ridgeback_ur5_physics.xml",
+  "cases": {
+    "stationary": {
+      "command": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_ground_truth_twist": [
+        3.3447031398423714e-10,
+        3.5541139322854324e-09,
+        1.9389758470054633e-09
+      ],
+      "body_twist_rmse": [
+        6.594869059149338e-10,
+        1.129616314215499e-08,
+        6.028561688404741e-09
+      ],
+      "wheel_rmse_rad_s": 6.400854832530833e-08,
+      "mean_abs_slip_m_s": [
+        5.555342348970321e-09,
+        5.757128037908582e-09,
+        4.160328025210632e-09,
+        4.150418788972647e-09
+      ],
+      "mean_normal_load_n": [
+        566.4765966370186,
+        566.463134214593,
+        510.28738988880536,
+        498.8674334032494
+      ],
+      "max_positive_traction_power_w": 0.0,
+      "saturation_fraction": 0.0,
+      "ground_truth_pose": [
+        1.0217983158090344e-05,
+        -1.1164102681394489e-07,
+        -5.050364026893183e-07
+      ],
+      "encoder_pose": [
+        9.226448803348944e-06,
+        -7.733536242246859e-08,
+        -4.7403953251645703e-07
+      ],
+      "ideal_command_pose": [
+        8.79580430538864e-06,
+        -6.27560845725001e-08,
+        -4.596687741553751e-07
+      ],
+      "final_odom_xy_error_m": 9.921276405996283e-07,
+      "final_odom_yaw_error_rad": 3.099686995966522e-08,
+      "max_odom_xy_error_m": 9.921572519423378e-07,
+      "max_odom_yaw_error_rad": 4.42163741176671e-08,
+      "peak_arm_error_rad": 1.6685890718015628e-06,
+      "peak_mimic_error_rad": 2.148150768377377e-06,
+      "max_base_tilt_deg": 0.02276172704343021,
+      "unexpected_contact_pairs": [],
+      "checks": {
+        "wheel_tracking": true,
+        "linear_tracking": true,
+        "yaw_tracking": true,
+        "odometry_xy": true,
+        "odometry_yaw": true,
+        "arm_hold": true,
+        "mimic": true,
+        "tilt": true,
+        "no_unexpected_contacts": true,
+        "dissipative_traction": true,
+        "loaded_wheels": true
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}

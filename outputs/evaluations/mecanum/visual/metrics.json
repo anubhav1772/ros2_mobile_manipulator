@@ -1,0 +1,558 @@
+{
+  "model": "assets/ridgeback_ur5_actuated/portable/ridgeback_ur5.xml",
+  "cases": {
+    "stationary": {
+      "command": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_ground_truth_twist": [
+        3.3447031398423714e-10,
+        3.5541139322854324e-09,
+        1.9389758470054633e-09
+      ],
+      "body_twist_rmse": [
+        6.594869059149338e-10,
+        1.129616314215499e-08,
+        6.028561688404741e-09
+      ],
+      "wheel_rmse_rad_s": 6.400854832530833e-08,
+      "mean_abs_slip_m_s": [
+        5.555342348970321e-09,
+        5.757128037908582e-09,
+        4.160328025210632e-09,
+        4.150418788972647e-09
+      ],
+      "mean_normal_load_n": [
+        566.4765966370186,
+        566.463134214593,
+        510.28738988880536,
+        498.8674334032494
+      ],
+      "max_positive_traction_power_w": 0.0,
+      "saturation_fraction": 0.0,
+      "ground_truth_pose": [
+        1.0217983158090344e-05,
+        -1.1164102681394489e-07,
+        -5.050364026893183e-07
+      ],
+      "encoder_pose": [
+        9.226448803348944e-06,
+        -7.733536242246859e-08,
+        -4.7403953251645703e-07
+      ],
+      "ideal_command_pose": [
+        8.79580430538864e-06,
+        -6.27560845725001e-08,
+        -4.596687741553751e-07
+      ],
+      "final_odom_xy_error_m": 9.921276405996283e-07,
+      "final_odom_yaw_error_rad": 3.099686995966522e-08,
+      "max_odom_xy_error_m": 9.921572519423378e-07,
+      "max_odom_yaw_error_rad": 4.42163741176671e-08,
+      "peak_arm_error_rad": 1.6685890718015628e-06,
+      "peak_mimic_error_rad": 2.148150768377377e-06,
+      "max_base_tilt_deg": 0.02276172704343021,
+      "unexpected_contact_pairs": [],
+      "checks": {
+        "wheel_tracking": true,
+        "linear_tracking": true,
+        "yaw_tracking": true,
+        "odometry_xy": true,
+        "odometry_yaw": true,
+        "arm_hold": true,
+        "mimic": true,
+        "tilt": true,
+        "no_unexpected_contacts": true,
+        "dissipative_traction": true,
+        "loaded_wheels": true
+      },
+      "passed": true
+    },
+    "forward": {
+      "command": [
+        0.3,
+        0.0,
+        0.0
+      ],
+      "mean_ground_truth_twist": [
+        0.29918840043247213,
+        -2.701674628146244e-06,
+        3.944030914715174e-06
+      ],
+      "body_twist_rmse": [
+        0.0008677210469012135,
+        2.7423130954602126e-06,
+        4.199804893012316e-06
+      ],
+      "wheel_rmse_rad_s": 0.0017374926802775504,
+      "mean_abs_slip_m_s": [
+        0.00012635535239067435,
+        0.00012609067402768274,
+        0.00021431623973382867,
+        0.000213282264360674
+      ],
+      "mean_normal_load_n": [
+        566.4666381619096,
+        566.4531767708204,
+        510.2967184078633,
+        498.87697909221095
+      ],
+      "max_positive_traction_power_w": 0.0,
+      "saturation_fraction": 0.0,
+      "ground_truth_pose": [
+        1.1971414020881044,
+        0.0003435711133888933,
+        1.343199624441759e-05
+      ],
+      "encoder_pose": [
+        1.1999024692759042,
+        0.00010298466704126355,
+        2.14753548277713e-09
+      ],
+      "ideal_command_pose": [
+        1.2000087958042218,
+        -6.143586133943174e-07,
+        -4.596687741553751e-07
+      ],
+      "final_odom_xy_error_m": 0.0027715291544038964,
+      "final_odom_yaw_error_rad": 1.3429848709112235e-05,
+      "max_odom_xy_error_m": 0.05664037256747031,
+      "max_odom_yaw_error_rad": 0.0002348324874010821,
+      "peak_arm_error_rad": 2.9232652465676523e-05,
+      "peak_mimic_error_rad": 2.90887967149267e-05,
+      "max_base_tilt_deg": 0.023492117850550893,
+      "unexpected_contact_pairs": [],
+      "checks": {
+        "wheel_tracking": true,
+        "linear_tracking": true,
+        "yaw_tracking": true,
+        "odometry_xy": true,
+        "odometry_yaw": true,
+        "arm_hold": true,
+        "mimic": true,
+        "tilt": true,
+        "no_unexpected_contacts": true,
+        "dissipative_traction": true,
+        "loaded_wheels": true
+      },
+      "passed": true
+    },
+    "backward": {
+      "command": [
+        -0.3,
+        0.0,
+        0.0
+      ],
+      "mean_ground_truth_twist": [
+        -0.29918837038582285,
+        1.5605503191965953e-06,
+        -3.991747439793575e-06
+      ],
+      "body_twist_rmse": [
+        0.000867764968983082,
+        1.647583234919794e-06,
+        4.249945515552725e-06
+      ],
+      "wheel_rmse_rad_s": 0.0017377146400703839,
+      "mean_abs_slip_m_s": [
+        0.00012636927653951824,
+        0.0001260684158321496,
+        0.00021379547820358008,
+        0.0002138614570251972
+      ],
+      "mean_normal_load_n": [
+        566.4865547880986,
+        566.4730943105332,
+        510.27801415240435,
+        498.8579324865102
+      ],
+      "max_positive_traction_power_w": 0.0,
+      "saturation_fraction": 0.0,
+      "ground_truth_pose": [
+        -1.1971205369855877,
+        0.0003632777944760842,
+        -1.4636682485958832e-05
+      ],
+      "encoder_pose": [
+        -1.1998843338822809,
+        0.00010445201845341566,
+        -1.002287117302103e-06
+      ],
+      "ideal_command_pose": [
+        -1.199991204195611,
+        4.88846444249345e-07,
+        -4.596687741553751e-07
+      ],
+      "final_odom_xy_error_m": 0.002775889779603005,
+      "final_odom_yaw_error_rad": 1.3634395368722352e-05,
+      "max_odom_xy_error_m": 0.0566439453454772,
+      "max_odom_yaw_error_rad": 0.00023588277420039105,
+      "peak_arm_error_rad": 2.9774706719585877e-05,
+      "peak_mimic_error_rad": 2.9093538401747665e-05,
+      "max_base_tilt_deg": 0.023492112699789083,
+      "unexpected_contact_pairs": [],
+      "checks": {
+        "wheel_tracking": true,
+        "linear_tracking": true,
+        "yaw_tracking": true,
+        "odometry_xy": true,
+        "odometry_yaw": true,
+        "arm_hold": true,
+        "mimic": true,
+        "tilt": true,
+        "no_unexpected_contacts": true,
+        "dissipative_traction": true,
+        "loaded_wheels": true
+      },
+      "passed": true
+    },
+    "left": {
+      "command": [
+        0.0,
+        0.3,
+        0.0
+      ],
+      "mean_ground_truth_twist": [
+        -3.7984016807016134e-05,
+        0.2991907549469437,
+        -0.00045866333276123284
+      ],
+      "body_twist_rmse": [
+        3.8343508024744575e-05,
+        0.0008522461006461301,
+        0.0004693503407512721
+      ],
+      "wheel_rmse_rad_s": 0.0013131532016326948,
+      "mean_abs_slip_m_s": [
+        0.00013474618236023484,
+        0.00015165984791959815,
+        0.00011263619813159008,
+        9.636034076239754e-05
+      ],
+      "mean_normal_load_n": [
+        566.4744982404845,
+        566.461271557903,
+        510.0598127081412,
+        499.0985570222437
+      ],
+      "max_positive_traction_power_w": 0.0,
+      "saturation_fraction": 0.0,
+      "ground_truth_pose": [
+        0.005281131440554522,
+        1.197120614964694,
+        -0.001749670262774172
+      ],
+      "encoder_pose": [
+        0.0012425467950661969,
+        1.1998936146162382,
+        -1.9825421563091083e-05
+      ],
+      "ideal_command_pose": [
+        9.347406834370079e-06,
+        1.1999999372438317,
+        -4.596687741553751e-07
+      ],
+      "final_odom_xy_error_m": 0.004898948153046565,
+      "final_odom_yaw_error_rad": 0.0017298448412108591,
+      "max_odom_xy_error_m": 0.05673815229206651,
+      "max_odom_yaw_error_rad": 0.0042985141716500586,
+      "peak_arm_error_rad": 0.02094297479912921,
+      "peak_mimic_error_rad": 0.00013374655561038118,
+      "max_base_tilt_deg": 0.02284048303130666,
+      "unexpected_contact_pairs": [],
+      "checks": {
+        "wheel_tracking": true,
+        "linear_tracking": true,
+        "yaw_tracking": true,
+        "odometry_xy": true,
+        "odometry_yaw": true,
+        "arm_hold": true,
+        "mimic": true,
+        "tilt": true,
+        "no_unexpected_contacts": true,
+        "dissipative_traction": true,
+        "loaded_wheels": true
+      },
+      "passed": true
+    },
+    "right": {
+      "command": [
+        0.0,
+        -0.3,
+        0.0
+      ],
+      "mean_ground_truth_twist": [
+        -3.371115516720225e-05,
+        -0.29919074795608497,
+        0.0004589659854539978
+      ],
+      "body_twist_rmse": [
+        3.411591824388206e-05,
+        0.0008522578000285562,
+        0.00046965371190083234
+      ],
+      "wheel_rmse_rad_s": 0.0013133288918711658,
+      "mean_abs_slip_m_s": [
+        0.00015092781296778679,
+        0.00013533246563448008,
+        9.596789457671187e-05,
+        0.00011343585225641483
+      ],
+      "mean_normal_load_n": [
+        566.4746678559636,
+        566.4609697110225,
+        510.5185450662133,
+        498.63989450669413
+      ],
+      "max_positive_traction_power_w": 0.0,
+      "saturation_fraction": 0.0,
+      "ground_truth_pose": [
+        0.005298819232109782,
+        -1.1971207761313953,
+        0.0017494624281870913
+      ],
+      "encoder_pose": [
+        0.0012418118173833103,
+        -1.1998937618240417,
+        1.910401070626122e-05
+      ],
+      "ideal_command_pose": [
+        8.2442017764072e-06,
+        -1.2000000627560008,
+        -4.596687741553751e-07
+      ],
+      "final_odom_xy_error_m": 0.004914138664584787,
+      "final_odom_yaw_error_rad": 0.001730358417480815,
+      "max_odom_xy_error_m": 0.05673897789908556,
+      "max_odom_yaw_error_rad": 0.004299877845455047,
+      "peak_arm_error_rad": 0.020944830601465236,
+      "peak_mimic_error_rad": 0.00013293158985727693,
+      "max_base_tilt_deg": 0.02283855997681078,
+      "unexpected_contact_pairs": [],
+      "checks": {
+        "wheel_tracking": true,
+        "linear_tracking": true,
+        "yaw_tracking": true,
+        "odometry_xy": true,
+        "odometry_yaw": true,
+        "arm_hold": true,
+        "mimic": true,
+        "tilt": true,
+        "no_unexpected_contacts": true,
+        "dissipative_traction": true,
+        "loaded_wheels": true
+      },
+      "passed": true
+    },
+    "yaw_ccw": {
+      "command": [
+        0.0,
+        0.0,
+        0.5
+      ],
+      "mean_ground_truth_twist": [
+        0.0011504488447194895,
+        -0.0003323802972321835,
+        0.495802975070051
+      ],
+      "body_twist_rmse": [
+        0.0011505518004884458,
+        0.0003372087116074688,
+        0.0041971299719722
+      ],
+      "wheel_rmse_rad_s": 0.008699182296553896,
+      "mean_abs_slip_m_s": [
+        0.013848218342597916,
+        0.013848143142302507,
+        0.01384617051414982,
+        0.013848248377008194
+      ],
+      "mean_normal_load_n": [
+        566.7370604422928,
+        566.7259285346761,
+        509.9368227212473,
+        498.70139803349434
+      ],
+      "max_positive_traction_power_w": 0.0,
+      "saturation_fraction": 0.0,
+      "ground_truth_pose": [
+        0.0008018831469991411,
+        -0.0004131113282459649,
+        1.9832385141181204
+      ],
+      "encoder_pose": [
+        1.3822227249865131e-05,
+        1.1276774132977817e-05,
+        1.9962114292249895
+      ],
+      "ideal_command_pose": [
+        8.795804305349554e-06,
+        -6.275608454733675e-08,
+        1.9999995403319755
+      ],
+      "final_odom_xy_error_m": 0.0008950671900348459,
+      "final_odom_yaw_error_rad": 0.012972915106868932,
+      "max_odom_xy_error_m": 0.0022677390747546035,
+      "max_odom_yaw_error_rad": 0.025668272890654542,
+      "peak_arm_error_rad": 0.004774654313614901,
+      "peak_mimic_error_rad": 5.100286484249761e-05,
+      "max_base_tilt_deg": 0.02279097210470599,
+      "unexpected_contact_pairs": [],
+      "checks": {
+        "wheel_tracking": true,
+        "linear_tracking": true,
+        "yaw_tracking": true,
+        "odometry_xy": true,
+        "odometry_yaw": true,
+        "arm_hold": true,
+        "mimic": true,
+        "tilt": true,
+        "no_unexpected_contacts": true,
+        "dissipative_traction": true,
+        "loaded_wheels": true
+      },
+      "passed": true
+    },
+    "yaw_cw": {
+      "command": [
+        0.0,
+        0.0,
+        -0.5
+      ],
+      "mean_ground_truth_twist": [
+        0.0010915860962026134,
+        0.0005160639484872799,
+        -0.49580285873810714
+      ],
+      "body_twist_rmse": [
+        0.0010917097400720381,
+        0.0005191586910713436,
+        0.004197246769225892
+      ],
+      "wheel_rmse_rad_s": 0.008704656904676167,
+      "mean_abs_slip_m_s": [
+        0.013848151586741676,
+        0.013848016948519379,
+        0.013848094478519314,
+        0.013849976107265311
+      ],
+      "mean_normal_load_n": [
+        566.7381301473746,
+        566.7221245023106,
+        510.0880810547182,
+        498.55251195818494
+      ],
+      "max_positive_traction_power_w": 0.0,
+      "saturation_fraction": 0.0,
+      "ground_truth_pose": [
+        0.0007387447604671453,
+        0.0005120577126496319,
+        -1.983239213292499
+      ],
+      "encoder_pose": [
+        1.426071222073882e-05,
+        -1.2272058225999204e-05,
+        -1.996212357369584
+      ],
+      "ideal_command_pose": [
+        8.795804305349554e-06,
+        -6.275608459766345e-08,
+        -2.0000004596687346
+      ],
+      "final_odom_xy_error_m": 0.0008943147347494578,
+      "final_odom_yaw_error_rad": 0.012973144077085053,
+      "max_odom_xy_error_m": 0.002280161856556414,
+      "max_odom_yaw_error_rad": 0.025668354384604797,
+      "peak_arm_error_rad": 0.00476104507176367,
+      "peak_mimic_error_rad": 4.997809370332895e-05,
+      "max_base_tilt_deg": 0.022789930210387915,
+      "unexpected_contact_pairs": [],
+      "checks": {
+        "wheel_tracking": true,
+        "linear_tracking": true,
+        "yaw_tracking": true,
+        "odometry_xy": true,
+        "odometry_yaw": true,
+        "arm_hold": true,
+        "mimic": true,
+        "tilt": true,
+        "no_unexpected_contacts": true,
+        "dissipative_traction": true,
+        "loaded_wheels": true
+      },
+      "passed": true
+    },
+    "combined": {
+      "command": [
+        0.2,
+        0.15,
+        0.3
+      ],
+      "mean_ground_truth_twist": [
+        0.21014089286524462,
+        0.13331283939713406,
+        0.29639571002520265
+      ],
+      "body_twist_rmse": [
+        0.01014417772822862,
+        0.016687550331870322,
+        0.0036047307854165603
+      ],
+      "wheel_rmse_rad_s": 0.07712951137834087,
+      "mean_abs_slip_m_s": [
+        0.014141628651603809,
+        0.008278459023295763,
+        0.008280771175860905,
+        0.012330061337621741
+      ],
+      "mean_normal_load_n": [
+        567.0852409682418,
+        567.1296823932087,
+        507.8645657644411,
+        500.07649582377485
+      ],
+      "max_positive_traction_power_w": 0.0,
+      "saturation_fraction": 0.0,
+      "ground_truth_pose": [
+        0.3203007954197999,
+        0.8837477724506313,
+        1.1858634079990698
+      ],
+      "encoder_pose": [
+        0.30744553700317717,
+        0.8898336870247016,
+        1.1967612488959425
+      ],
+      "ideal_command_pose": [
+        0.3025474733047336,
+        0.8911141715089554,
+        1.1999995403312163
+      ],
+      "final_odom_xy_error_m": 0.014223080719767781,
+      "final_odom_yaw_error_rad": 0.010897840896872957,
+      "max_odom_xy_error_m": 0.05330362753098945,
+      "max_odom_yaw_error_rad": 0.01920143649379824,
+      "peak_arm_error_rad": 0.013667797292854278,
+      "peak_mimic_error_rad": 9.454794786145637e-05,
+      "max_base_tilt_deg": 0.02331202174382197,
+      "unexpected_contact_pairs": [],
+      "checks": {
+        "wheel_tracking": true,
+        "linear_tracking": true,
+        "yaw_tracking": true,
+        "odometry_xy": true,
+        "odometry_yaw": true,
+        "arm_hold": true,
+        "mimic": true,
+        "tilt": true,
+        "no_unexpected_contacts": true,
+        "dissipative_traction": true,
+        "loaded_wheels": true
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}
