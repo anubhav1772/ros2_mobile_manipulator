@@ -1,0 +1,35 @@
+{
+  "note": "Offline reclassification using uploaded pair minima and reconstructed original audit category metadata; not a live audit or geometry test.",
+  "summary": {
+    "categories": {
+      "mechanical_overlap": 16,
+      "clearance": 430,
+      "unresolved": 15,
+      "functional_contact": 4
+    },
+    "pair_status_counts": {
+      "home": {
+        "not_constrained": 20,
+        "satisfied": 430,
+        "unresolved": 15
+      },
+      "gripper": {
+        "not_constrained": 20,
+        "satisfied": 430,
+        "unresolved": 15
+      },
+      "random": {
+        "not_constrained": 20,
+        "satisfied": 276,
+        "violated": 154,
+        "unresolved": 15
+      }
+    },
+    "unresolved_count": 15,
+    "active_clearance_home_passed": true,
+    "active_clearance_gripper_passed": true,
+    "policy_ready_for_sampled_home_and_gripper": false,
+    "planning_safety_validated": false,
+    "active_filtered_clearance_count": 94
+  }
+}
