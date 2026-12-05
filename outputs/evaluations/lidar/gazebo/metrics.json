@@ -1,0 +1,948 @@
+{
+  "passed": true,
+  "scans_requested": 20,
+  "scans_received": 20,
+  "error": null,
+  "range_tolerance_m": 0.03,
+  "observed_sim_hz": 10.0,
+  "observed_wall_hz": 2.2655770262663957,
+  "panel_summary": {
+    "front": {
+      "passed_scans": 20,
+      "min_nominal_hit_coverage": 1.0,
+      "worst_p95_abs_range_error_m": 0.0012007578178470104
+    },
+    "left": {
+      "passed_scans": 20,
+      "min_nominal_hit_coverage": 1.0,
+      "worst_p95_abs_range_error_m": 0.001018525342563703
+    },
+    "right": {
+      "passed_scans": 20,
+      "min_nominal_hit_coverage": 1.0,
+      "worst_p95_abs_range_error_m": 0.0010132691932683959
+    }
+  },
+  "scans": [
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    },
+    {
+      "width": 720,
+      "height": 16,
+      "frame": "front_lidar_link",
+      "points": 11520,
+      "finite_fraction": 0.6274305555555556,
+      "in_range_fraction": 0.6274305555555556,
+      "panels": {
+        "front": {
+          "expected_perpendicular_distance_m": 2.02,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003843767301614509,
+          "p95_abs_range_error_m": 0.0012007578178470104,
+          "passed": true
+        },
+        "left": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.0003674428308627631,
+          "p95_abs_range_error_m": 0.001018525342563703,
+          "passed": true
+        },
+        "right": {
+          "expected_perpendicular_distance_m": 1.9,
+          "nominal_rays": 320,
+          "observed_rays": 320,
+          "matching_rays": 320,
+          "nominal_hit_coverage": 1.0,
+          "median_abs_range_error_m": 0.00036408391585873723,
+          "p95_abs_range_error_m": 0.0010132691932683959,
+          "passed": true
+        }
+      },
+      "checks": {
+        "shape": true,
+        "frame": true,
+        "panels": true
+      },
+      "passed": true
+    }
+  ]
+}

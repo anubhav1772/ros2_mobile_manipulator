@@ -1,0 +1,109 @@
+{
+  "cameras": {
+    "wrist_d435i": {
+      "frame_ids": [
+        "wrist_d435i_optical_frame",
+        "wrist_d435i_optical_frame",
+        "wrist_d435i_optical_frame"
+      ],
+      "rgb_encoding": "rgb8",
+      "depth_encoding": "32FC1",
+      "stamp_ns": 47100000000,
+      "K": [
+        [
+          232.80144458759125,
+          0.0,
+          160.0
+        ],
+        [
+          0.0,
+          232.80144458759122,
+          90.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "valid_depth_fraction": 0.8168229166666666,
+      "T_parent_frame": {
+        "parent": "ur_arm_tool0",
+        "xyz": [
+          -0.03249999999996506,
+          -0.08109909376372745,
+          -0.0032104091856780016
+        ],
+        "quaternion_xyzw": [
+          -0.21643961393630365,
+          -5.52259045647368e-13,
+          2.4912005951013084e-12,
+          0.9762960071203323
+        ]
+      },
+      "checks": {
+        "shape": true,
+        "optical_headers": true,
+        "synchronized": true,
+        "focal_lengths": true,
+        "principal_point": true,
+        "valid_depth": true,
+        "rgb_nonconstant": true
+      },
+      "passed": true
+    },
+    "base_d435i": {
+      "frame_ids": [
+        "base_d435i_optical_frame",
+        "base_d435i_optical_frame",
+        "base_d435i_optical_frame"
+      ],
+      "rgb_encoding": "rgb8",
+      "depth_encoding": "32FC1",
+      "stamp_ns": 47150000000,
+      "K": [
+        [
+          232.80144458759125,
+          0.0,
+          160.0
+        ],
+        [
+          0.0,
+          232.80144458759122,
+          90.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "valid_depth_fraction": 0.6157291666666667,
+      "T_parent_frame": {
+        "parent": "base_link",
+        "xyz": [
+          0.5082683599610848,
+          0.0325,
+          0.22915076759592676
+        ],
+        "quaternion_xyzw": [
+          -0.45451947767189,
+          0.4545194776718899,
+          -0.5416752204198306,
+          0.5416752204198308
+        ]
+      },
+      "checks": {
+        "shape": true,
+        "optical_headers": true,
+        "synchronized": true,
+        "focal_lengths": true,
+        "principal_point": true,
+        "valid_depth": true,
+        "rgb_nonconstant": true
+      },
+      "passed": true
+    }
+  },
+  "passed": true
+}
