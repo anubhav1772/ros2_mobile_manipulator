@@ -17,19 +17,20 @@ The platform provides a foundation for cross-simulator robot modelling, whole-bo
   </tr>
 </table>
 
-The perception-enabled configuration includes both RGB-D cameras and the elevated VLP-16 housing and pedestal. MuJoCo LiDAR geometry does not yet provide simulated scan observations.
+The perception-enabled configuration includes both RGB-D cameras and the elevated VLP-16 housing and pedestal. RGB-D and 3D LiDAR observations are supported in both simulators. MuJoCo also supports torque-driven Mecanum locomotion with encoder-based odometry.
 
 ## Features
 
 - Configurable URDF/Xacro robot description and ROS 2 joint trajectory controllers.
 - Standalone UR5 and mobile manipulator simulation in Ignition Gazebo Fortress.
-- Omnidirectional base velocity control in Gazebo and portable URDF-to-MJCF asset generation.
+- Omnidirectional base velocity control in Gazebo, torque-driven Mecanum locomotion and encoder-based SE(2) odometry in MuJoCo.
+- Portable URDF-to-MJCF asset generation.
 - Material-preserving mesh conversion, separate collision geometries, torque actuators, and gripper mimic constraints.
 - Joint-space PD control, optional arm gravity compensation, and velocity-aware quintic trajectories.
-- Independently configurable front and wrist RGB-D cameras and an elevated Velodyne VLP-16 LiDAR in Gazebo.
+- Independently configurable front and wrist RGB-D cameras, Gazebo GPU LiDAR and MuJoCo 3D LiDAR ray casting.
 - Forward-facing nominal manipulator pose and explicit sensor optical frames.
 - Standalone RViz multisensor visualization and a configurable Gazebo perception test world.
-- Quantitative evaluation of free-space trajectories, gripper synchronization, RGB-D depth, LiDAR range accuracy and configuration-dependent occlusion.
+- Quantitative validation of arm/gripper tracking, sensor frames, RGB-D observations, LiDAR range accuracy, omnidirectional locomotion and wheel odometry.
 
 ## Platform and Simulator Support
 
@@ -39,16 +40,16 @@ The perception-enabled configuration includes both RGB-D cameras and the elevate
 | Manipulator | UR5 (6 actuated joints) |
 | Gripper | Robotiq 2F-85 (1 independent actuator) |
 | RGB-D | Two Intel RealSense D435i cameras, 320 × 180 |
-| 3D LiDAR | Velodyne VLP-16 Puck, 16 channels (Gazebo) |
+| 3D LiDAR | Velodyne VLP-16 Puck, 16 channels (Gazebo and MuJoCo simulation) |
 | ROS environment | Ubuntu 22.04 / ROS 2 Humble |
 
 | Simulator | Format | Support |
 |---|---|---|
 | Ignition Gazebo Fortress | URDF / SDF | Base velocity control, arm/gripper trajectories, RGB-D and GPU LiDAR (initial quantitative validation complete) |
-| MuJoCo | MJCF | Floating-base dynamics, arm/gripper torque control, RGB-D and perception-equipped visual model; LiDAR ray casting pending |
+| MuJoCo | MJCF | Floating-base dynamics, arm/gripper torque control, Mecanum wheel actuation, encoder odometry, RGB-D and ray-cast LiDAR |
 | Isaac Sim / Isaac Lab | USD | Planned |
 
-Gazebo currently uses direct model velocity control for the base, rather than explicit mecanum wheel actuation. The MuJoCo base is passive. The perception-enabled URDF has been exported and the visual MJCF has been loaded in MuJoCo; final sensor-frame and dynamics regression checks remain pending. ROS 2 Jazzy / Gazebo Harmonic compatibility has not been validated.
+Gazebo currently uses direct model velocity control for the base. MuJoCo provides both a passive-base regression model and a wheel-actuated model with custom directional traction. Initial perception and dynamics regression checks are complete; Mecanum locomotion has been validated on flat terrain. ROS 2 Jazzy / Gazebo Harmonic compatibility has not been validated.
 
 ## 1. Gazebo Simulation
 
@@ -153,7 +154,7 @@ ros2 topic echo /ridgeback/gripper_joint_states --once
 
 ## 2. Portable Assets and MuJoCo
 
-The canonical Xacro description is expanded into a portable URDF with relative mesh paths, then converted to MJCF. The converter merges fixed links, preserves mass and visual materials, restores gripper mimic relationships as equality constraints, and generates torque actuators and camera transforms. The LiDAR scanning frame must be restored as a fixed MJCF site (`front_lidar`) after fixed-link fusion; verify the site in both generated models before implementing ray casting.
+The canonical Xacro description is expanded into a portable URDF with relative mesh paths, then converted to MJCF. The converter merges fixed links, preserves mass and visual materials, restores gripper mimic relationships as equality constraints, and generates torque actuators and camera transforms. The converter restores the LiDAR scanning frame as a fixed MJCF site (`front_lidar`) after fixed-link fusion; its transform has been validated in both perception-enabled MJCF models.
 
 ```bash
 pip install mujoco numpy trimesh
@@ -170,7 +171,8 @@ The historical variants are retained as regression baselines alongside the lates
 |---|---|
 | `ridgeback_ur5/` | Camera-free control baseline |
 | `ridgeback_ur5_camera/` | Earlier camera-enabled robot (before front camera relocation and LiDAR integration) |
-| `ridgeback_ur5_perception/` | Relocated base camera, wrist camera and VLP-16 with separate cylindrical pedestal |
+| `ridgeback_ur5_perception/` | Relocated base camera, wrist camera and VLP-16 with separate cylindrical pedestal; passive base |
+| `ridgeback_ur5_actuated/` | Perception-enabled MJCFs with four additional wheel torque actuators and normal-only wheel-floor contacts |
 
 Generate the perception-enabled model with the correct ROS workspace overlay sourced:
 
@@ -203,15 +205,15 @@ Use a separate output directory with both camera and LiDAR flags disabled to gen
 python -m mujoco.viewer --mjcf=assets/ridgeback_ur5_perception/portable/ridgeback_ur5.xml
 ```
 
-| MJCF parameter | Camera-free baseline | Earlier RGB-D baseline |
-|---|---:|---:|
-| Robot mass (kg) | 217.177 | 217.488 |
-| Generalized positions / velocities | 24 / 23 | 24 / 23 |
-| Torque actuators | 7 | 7 |
-| Gripper equality constraints | 5 | 5 |
-| Cameras | 0 | 2 |
+| MJCF parameter | Camera-free baseline | Earlier RGB-D baseline | Perception | Actuated |
+|---|---:|---:|---:|---:|
+| Robot mass (kg) | 217.177 | 217.488 | 218.358262 | 218.358262 |
+| Generalized positions / velocities | 24 / 23 | 24 / 23 | 24 / 23 | 24 / 23 |
+| Torque actuators | 7 | 7 | 7 | 11 |
+| Gripper equality constraints | 5 | 5 | 5 | 5 |
+| Cameras | 0 | 2 | 2 | 2 |
 
-These MJCF counts refer to the historical models. The new perception URDF has the same movable joint topology; confirm mass preservation, actuator/equality counts, camera extrinsics and the `front_lidar` site in the generated MJCF before claiming full cross-simulator validation.
+Both perception and actuated variants preserve the robot mass and movable joint topology. The four additional actuators drive the Mecanum wheels. The standard MuJoCo viewer command above is intended for the passive model; use the custom runtime for actuated locomotion (Section 4).
 
 ### Orbit Recordings
 
@@ -284,9 +286,69 @@ python scripts/track_arm.py --model "$BASE/ridgeback_ur5_physics.xml" --controll
 
 Gravity compensation reduced the maximum arm tracking error by 98.84% on the original camera-free model without gain retuning. The earlier camera-enabled gripper cycle completed with no unexpected internal contacts, joint-limit violations, or actuator saturation. Results are available in [`outputs/evaluations/`](outputs/evaluations/).
 
-These are unloaded, free-space tests, not loaded grasping or real-hardware validation. Arm regression on the earlier RGB-D model and dynamics validation of the new sensor configuration remain pending.
+### Perception-Enabled Dynamics Regression
 
-## 4. Perception
+Both the physics-only and visual perception-enabled models passed the home-position, gravity-compensated arm tracking and unloaded gripper tests with identical reported results.
+
+| Experiment | Measured result (both models) | Status |
+|---|---|---|
+| Home-position hold (10 s) | Peak arm error 2.45 × 10⁻⁵ rad; base XY drift 0.052 mm | Passed |
+| UR5 tracking, pure PD (physics model diagnostic) | Peak error 0.202789 rad | Failed, as expected |
+| UR5 tracking, PD + gravity | Peak error 0.002556 rad | Passed |
+| Unloaded gripper cycle | RMSE 6.25 × 10⁻⁵ rad; peak mimic residual 4.68 × 10⁻⁵ rad | Passed |
+
+Gravity compensation reduced peak arm tracking error by 98.74% relative to the pure PD diagnostic. Reports are under [`outputs/evaluations/dynamics/`](outputs/evaluations/dynamics/). These are unloaded, free-space tests on the passive-base models, not loaded grasping, simultaneous base–arm tracking or hardware validation.
+
+## 4. Mecanum Locomotion and Odometry
+
+The MuJoCo drive subsystem maps body-frame twists to four wheel velocity references, applies wheel motor torques, and estimates planar pose from encoder increments using SE(2) integration. Wheel-floor contacts retain native normal forces but use custom directional traction to approximate Mecanum roller behaviour; base velocities are not directly overwritten.
+
+Generate the actuated models from the validated perception assets, preserving the source XMLs and referencing their existing meshes:
+
+```bash
+BASE=assets/ridgeback_ur5_perception/portable
+DRIVE=assets/ridgeback_ur5_actuated/portable
+EVAL=outputs/evaluations/mecanum
+
+python -m scripts.mecanum.add_actuators \
+    --source "$BASE/ridgeback_ur5_physics.xml" --output "$DRIVE/ridgeback_ur5_physics.xml"
+python -m scripts.mecanum.add_actuators \
+    --source "$BASE/ridgeback_ur5.xml" --output "$DRIVE/ridgeback_ur5.xml"
+
+# Unit tests
+python -m unittest discover -s tests -p test_mecanum.py -v
+
+# Interactive combined translation and rotation
+python -m scripts.mecanum.demo --model "$DRIVE/ridgeback_ur5.xml" --case combined
+
+# Headless validation (both variants)
+python -m scripts.mecanum.validate \
+    --model "$DRIVE/ridgeback_ur5_physics.xml" --case all --output "$EVAL/physics"
+python -m scripts.mecanum.validate \
+    --model "$DRIVE/ridgeback_ur5.xml" --case all --output "$EVAL/visual"
+```
+
+**Runtime requirement:** the actuated MJCFs require the custom traction runtime for locomotion. Loading them into a generic MuJoCo viewer or simulator without this runtime leaves wheel-floor contacts tangentially frictionless.
+
+### Validation Results
+
+All nine unit tests and all eight flat-floor motion cases on each MJCF variant passed (16/16 dynamics cases). Both models produced identical reported metrics at the displayed precision.
+
+| Motion | Wheel velocity RMSE (rad/s) | Reported odometry XY error (mm) | Status |
+|---|---:|---:|---|
+| Stationary | 0.0000 | 0.0 | Passed |
+| Forward / backward | 0.0017 | 56.6 | Passed |
+| Left / right | 0.0013 | 56.7 | Passed |
+| CCW / CW rotation | 0.0087 | 2.3 | Passed |
+| Combined | 0.0771 | 53.3 | Passed |
+
+The interactive lateral and combined demonstrations produced final planar odometry errors of 4.76 mm and 14.08 mm, respectively; combined final yaw error was 0.01086 rad. These endpoint errors are distinct from the trajectory validation metrics above.
+
+The traction model is a flat-floor approximation, not a physically calibrated roller model. ROS 2 wheel odometry integration, uneven-terrain validation and simultaneous base–arm motion remain unvalidated. A native viewer shutdown error occurred in one lateral demo but did not recur in the subsequent combined run.
+
+See [Mecanum Drive](docs/mecanum_drive.md) and [evaluation results](outputs/evaluations/mecanum/) for implementation details and quantitative reports.
+
+## 5. Perception
 
 The front RGB-D camera supports semantic exploration, the LiDAR provides geometric observations, and the wrist RGB-D camera supports local object localization and grasping. Semantic mapping, navigation and learned manipulation are planned.
 
@@ -296,7 +358,7 @@ The front RGB-D camera supports semantic exploration, the LiDAR provides geometr
 | Wrist D435i | UR5 wrist | Forward, 25° downward in nominal pose |
 | Velodyne VLP-16 | Elevated front deck | 360° horizontal, −15° to +15° vertical; 16 × 720 samples at 10 Hz |
 
-The LiDAR uses VLP-16 description meshes and native Gazebo GPU scanning with a simulation range of 0.15–20 m. The housing (0.83 kg) and cylindrical pedestal (0.15 kg) have separate approximate inertia tensors and a combined mass of 0.98 kg. The scanning origin is `[0.38, 0, 0.445]` m in `base_link`. The housing collision geometry and inertia are approximations. RGB-D sensing is idealized rather than a physical stereo/infrared model; the LiDAR does not reproduce hardware firing sequences or packet-level behavior.
+The LiDAR uses VLP-16 description meshes, native Gazebo GPU scanning and MuJoCo ray casting with a nominal simulation range of 0.15–20 m. The housing (0.83 kg) and cylindrical pedestal (0.15 kg) have separate approximate inertia tensors and a combined mass of 0.98 kg. The scanning origin is `[0.38, 0, 0.445]` m in `base_link`. The housing collision geometry and inertia are approximations. RGB-D sensing is idealized rather than a physical stereo/infrared model; the LiDAR does not reproduce hardware firing sequences or packet-level behavior.
 
 ### Gazebo Sensor Interfaces
 
@@ -382,7 +444,7 @@ The occlusion test measures repeatable changes between configurations at 30 mm t
 
 ### Previous RGB-D Validation
 
-The following previews and metrics correspond to the earlier MuJoCo camera-enabled model, not the relocated front camera and LiDAR-equipped Gazebo model.
+The following previews and clearance metrics correspond to the earlier MuJoCo camera-enabled model, not the latest perception configuration.
 
 <table>
   <tr><th>Base camera</th><th>Wrist camera</th></tr>
@@ -414,6 +476,29 @@ Clearance was evaluated at 201 sampled gripper configurations using the simplifi
 
 See [Camera Integration](docs/camera_integration.md) for the earlier camera configuration and validation procedures and [camera evaluation results](outputs/evaluations/cameras/) for recorded metrics.
 
+### MuJoCo Perception Validation
+
+Both current perception-enabled MJCF variants passed camera-frame and LiDAR validation. The LiDAR runtime (`scripts/mujoco_lidar.py`) uses `mj_ray` from the `front_lidar` site and supports collision-geometry and visual-geometry scanning.
+
+```bash
+ASSET=assets/ridgeback_ur5_perception/portable
+python scripts/validate_mujoco_cameras.py \
+    --model "$ASSET/ridgeback_ur5.xml" --urdf "$ASSET/ridgeback_ur5.urdf" \
+    --output outputs/evaluations/perception/cameras/visual
+```
+
+| Test | Measured result | Status |
+|---|---|---|
+| Base and wrist camera extrinsics | Translation error < 2 × 10⁻¹³ m; rotation matrix Frobenius error < 7 × 10⁻¹³ | Passed |
+| RGB-D capture (visual model) | Both cameras: RGB 180 × 320 × 3, depth 180 × 320 | Passed |
+| LiDAR site transform | Matches URDF scanning frame | Passed |
+| LiDAR planar targets | 100% target-ray coverage; P95 range error < 10⁻¹² m | Passed |
+| LiDAR scan timing | Mean 0.108 s (collision), 0.130 s (visual) per scan | Recorded |
+
+The idealized LiDAR produces 16 × 720 ranges and local-frame points; invalid ranges are represented by NaN. The near-range clipping approximation does not model occlusion by objects inside the minimum range. Native 10 Hz wall-clock scanning is not yet demonstrated; the reported numerical range accuracy is for analytic planar targets, not physical sensor accuracy.
+
+Reports are under [`outputs/evaluations/perception/`](outputs/evaluations/perception/).
+
 ## Repository Structure
 
 ```text
@@ -424,22 +509,19 @@ ur5_robotiq_description/        # Arm and gripper integration
 robotiq_description/            # Gripper description
 assets/                         # Portable robot assets and test objects
 scripts/                        # Conversion, control and validation
+  mecanum/                      # Wheel actuation, traction and odometry
+tests/                          # Simulator-independent regression tests
 outputs/evaluations/            # Quantitative experiment results
 docs/                           # Integration documentation and media
 ```
 
 ## Development Roadmap
 
-- [x] Integrated robot description and ROS 2/Gazebo simulation.
-- [x] Portable URDF and MuJoCo MJCF generation.
-- [x] Joint-space control, gravity compensation and free-space trajectory validation.
-- [x] Base and wrist RGB-D integration across Gazebo and MuJoCo (initial configuration).
-- [x] Velodyne VLP-16 description and Gazebo sensor integration.
-- [x] Standalone RViz, controlled perception environment and initial Gazebo range/depth/occlusion validation.
-- [x] Perception-enabled portable URDF and visual MJCF generation.
-- [ ] Final MuJoCo sensor-frame checks, LiDAR ray casting and dynamics/controller regression.
-- [ ] Mecanum wheel actuation, odometry and whole-body kinematics.
-- [ ] Cartesian control, coordinated mobile manipulation and grasping.
+- [x] Robot description, ROS 2/Gazebo simulation and portable MuJoCo assets.
+- [x] Joint-space control, gravity compensation and free-space dynamics validation.
+- [x] RGB-D and 3D LiDAR integration and initial perception validation across Gazebo and MuJoCo.
+- [x] Mecanum wheel actuation and encoder odometry validation in MuJoCo.
+- [ ] Whole-body kinematics, Cartesian control and coordinated mobile manipulation.
 - [ ] Isaac Sim / Isaac Lab integration and cross-simulator evaluation.
 - [ ] Reinforcement learning, teleoperation and imitation learning.
 - [ ] Language-conditioned object search, semantic navigation, world models and VLA policies.
