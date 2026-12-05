@@ -7,7 +7,7 @@ import numpy as np
 
 
 DEFAULT_ARM_POS = {
-    "ur_arm_shoulder_pan_joint": 0.0,
+    "ur_arm_shoulder_pan_joint": -np.pi / 2, # 0.0
     "ur_arm_shoulder_lift_joint": -1.57,
     "ur_arm_elbow_joint": 0.0,
     "ur_arm_wrist_1_joint": -1.57,
