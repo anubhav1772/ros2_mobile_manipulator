@@ -1,0 +1,227 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="ridgeback_ur5">
+  <compiler angle="radian" inertiafromgeom="false" />
+  <asset>
+    <mesh name="body-collision" content_type="model/stl" file="meshes/ridgeback_description/body-collision.stl" />
+    <mesh name="top" content_type="model/stl" file="meshes/ridgeback_description/top.stl" />
+    <mesh name="base" content_type="model/stl" file="meshes/ur_description/ur5/collision/base.stl" />
+    <mesh name="shoulder" content_type="model/stl" file="meshes/ur_description/ur5/collision/shoulder.stl" />
+    <mesh name="upperarm" content_type="model/stl" file="meshes/ur_description/ur5/collision/upperarm.stl" />
+    <mesh name="forearm" content_type="model/stl" file="meshes/ur_description/ur5/collision/forearm.stl" />
+    <mesh name="wrist1" content_type="model/stl" file="meshes/ur_description/ur5/collision/wrist1.stl" />
+    <mesh name="wrist2" content_type="model/stl" file="meshes/ur_description/ur5/collision/wrist2.stl" />
+    <mesh name="wrist3" content_type="model/stl" file="meshes/ur_description/ur5/collision/wrist3.stl" />
+    <mesh name="robotiq_85_coupler" content_type="model/stl" file="meshes/robotiq_description/robotiq_85_coupler.stl" />
+    <mesh name="robotiq_base" content_type="model/stl" file="meshes/robotiq_description/collision/2f_85/robotiq_base.stl" />
+    <mesh name="left_knuckle" content_type="model/stl" file="meshes/robotiq_description/collision/2f_85/left_knuckle.stl" />
+    <mesh name="right_knuckle" content_type="model/stl" file="meshes/robotiq_description/collision/2f_85/right_knuckle.stl" />
+    <mesh name="left_finger" content_type="model/stl" file="meshes/robotiq_description/collision/2f_85/left_finger.stl" />
+    <mesh name="right_finger" content_type="model/stl" file="meshes/robotiq_description/collision/2f_85/right_finger.stl" />
+    <mesh name="left_inner_knuckle" content_type="model/stl" file="meshes/robotiq_description/collision/2f_85/left_inner_knuckle.stl" />
+    <mesh name="right_inner_knuckle" content_type="model/stl" file="meshes/robotiq_description/collision/2f_85/right_inner_knuckle.stl" />
+    <mesh name="left_finger_tip" content_type="model/stl" file="meshes/robotiq_description/collision/2f_85/left_finger_tip.stl" />
+    <mesh name="right_finger_tip" content_type="model/stl" file="meshes/robotiq_description/collision/2f_85/right_finger_tip.stl" />
+  </asset>
+  <worldbody>
+    <body name="base_link" pos="0 0 0.0259">
+      <inertial pos="-0.00477971 0.00183533 0.0727779" quat="0.0033155 0.699252 0.00500214 0.71485" mass="180.664" diaginertia="8.84274 6.0502 5.34425" />
+      <joint name="root_joint" type="free" />
+      <geom pos="0 0 0" quat="1 0 0 0" type="mesh" mesh="body-collision" />
+      <frame pos="0 0 0.22">
+        <geom size="0.2465 0.2465 0.0275" pos="0 0 0.0275" quat="0.92388 0 0 0.382683" type="box" />
+        <frame pos="0 0 -0.22">
+          <geom pos="0 0 0" quat="1 0 0 0" type="mesh" mesh="top" />
+        </frame>
+        <frame pos="0 0 0.06">
+          <frame quat="0 0 0 1">
+            <geom quat="0 0 0 1" type="mesh" mesh="base" />
+            <body name="ur_arm_shoulder_link" pos="0 0 0.089159">
+              <inertial pos="0 -0.00193 -0.02561" mass="3.7" diaginertia="0.0149724 0.0149724 0.0104063" />
+              <joint name="ur_arm_shoulder_pan_joint" range="-6.28319 6.28319" actuatorfrcrange="-150 150" />
+              <geom quat="0 0 0 1" type="mesh" mesh="shoulder" />
+              <body name="ur_arm_upper_arm_link" quat="0.707107 0.707107 0 0">
+                <inertial pos="-0.2125 0 0.11336" quat="0.5 0.5 0.5 0.5" mass="8.393" diaginertia="0.133886 0.133886 0.0151074" />
+                <joint name="ur_arm_shoulder_lift_joint" range="-6.28319 6.28319" actuatorfrcrange="-150 150" />
+                <geom pos="0 0 0.13585" quat="0.5 0.5 -0.5 -0.5" type="mesh" mesh="upperarm" />
+                <body name="ur_arm_forearm_link" pos="-0.425 0 0">
+                  <inertial pos="-0.24225 0 0.0265" quat="0.5 0.5 0.5 0.5" mass="2.33" diaginertia="0.0312168 0.0312168 0.004095" />
+                  <joint name="ur_arm_elbow_joint" range="-3.14159 3.14159" actuatorfrcrange="-150 150" />
+                  <geom pos="0 0 0.0165" quat="0.5 0.5 -0.5 -0.5" type="mesh" mesh="forearm" />
+                  <body name="ur_arm_wrist_1_link" pos="-0.39225 0 0.10915">
+                    <inertial pos="0 -0.01634 -0.0018" quat="0.5 0.5 -0.5 0.5" mass="1.219" diaginertia="0.0021942 0.00201389 0.00201389" />
+                    <joint name="ur_arm_wrist_1_joint" range="-6.28319 6.28319" actuatorfrcrange="-28 28" />
+                    <geom pos="0 0 -0.093" quat="0.707107 0.707107 0 0" type="mesh" mesh="wrist1" />
+                    <body name="ur_arm_wrist_2_link" pos="0 -0.09465 -1.9413e-11" quat="0.707107 0.707107 0 0">
+                      <inertial pos="0 0.01634 -0.0018" quat="0.5 0.5 -0.5 0.5" mass="1.219" diaginertia="0.0021942 0.00183104 0.00183104" />
+                      <joint name="ur_arm_wrist_2_joint" range="-6.28319 6.28319" actuatorfrcrange="-28 28" />
+                      <geom pos="0 0 -0.095" quat="1 0 0 0" type="mesh" mesh="wrist2" />
+                      <body name="ur_arm_wrist_3_link" pos="0 0.0823 -1.688e-11" quat="0.707107 -0.707107 0 0">
+                        <inertial pos="-0.00113343 -0.0059465 0.0153618" quat="-0.180959 0.68616 -0.157506 0.686753" mass="1.1086" diaginertia="0.0051384 0.00478985 0.0018652" />
+                        <joint name="ur_arm_wrist_3_joint" range="-6.28319 6.28319" actuatorfrcrange="-28 28" />
+                        <geom pos="0 0 -0.0818" quat="0.707107 0.707107 0 0" type="mesh" mesh="wrist3" />
+                        <frame quat="0 1 0 0" />
+                        <frame quat="0.5 -0.5 -0.5 -0.5">
+                          <frame quat="0.5 0.5 0.5 0.5">
+                            <frame pos="0 0 0.16" />
+                            <frame pos="0 0 0.004">
+                              <geom quat="1 0 0 0" type="mesh" mesh="robotiq_85_coupler" />
+                              <frame pos="0 0 -0.01" quat="0 0 0 1">
+                                <geom quat="1 0 0 0" type="mesh" mesh="robotiq_base" />
+                                <body name="robotiq_85_left_knuckle_link" pos="0.0306011 0 0.0549045">
+                                  <inertial pos="0.0293867 -0.000550523 0.011107" quat="0.700763 0.215762 0.219251 0.643666" mass="0.0564515" diaginertia="2.21365e-05 2.08749e-05 8.74277e-06" />
+                                  <joint name="robotiq_85_left_knuckle_joint" range="0 0.8" actuatorfrcrange="-50 50" axis="0 -1 0" />
+                                  <geom quat="1 0 0 0" type="mesh" mesh="left_knuckle" />
+                                  <frame pos="0.0315262 0 -0.00376347">
+                                    <geom type="mesh" mesh="left_finger" />
+                                    <body name="robotiq_85_left_finger_tip_link" pos="0.00563134 0 0.0471852">
+                                      <inertial pos="-0.0145671 -0.0008 0.016497" quat="0.977773 0 -0.209665 0" mass="0.0426859" diaginertia="1.20653e-05 1.19789e-05 2.64405e-06" />
+                                      <joint name="robotiq_85_left_finger_tip_joint" axis="0 -1 0" />
+                                      <geom quat="1 0 0 0" type="mesh" mesh="left_finger_tip" />
+                                    </body>
+                                  </frame>
+                                </body>
+                                <body name="robotiq_85_right_knuckle_link" pos="-0.0306011 0 0.0549045">
+                                  <inertial pos="-0.0293867 4.48872e-05 0.011107" quat="0.666915 -0.217738 -0.217002 0.678767" mass="0.0564515" diaginertia="2.21239e-05 2.08724e-05 8.73808e-06" />
+                                  <joint name="robotiq_85_right_knuckle_joint" range="-0.8 0" actuatorfrcrange="-50 50" axis="0 -1 0" />
+                                  <geom quat="1 0 0 0" type="mesh" mesh="right_knuckle" />
+                                  <frame pos="-0.0315262 0 -0.00376347">
+                                    <geom type="mesh" mesh="right_finger" />
+                                    <body name="robotiq_85_right_finger_tip_link" pos="-0.00563134 0 0.0471852">
+                                      <inertial pos="0.0145671 5e-05 0.016497" quat="0.977773 0 0.209665 0" mass="0.0426859" diaginertia="1.20653e-05 1.19789e-05 2.64405e-06" />
+                                      <joint name="robotiq_85_right_finger_tip_joint" axis="0 -1 0" />
+                                      <geom type="mesh" mesh="right_finger_tip" />
+                                    </body>
+                                  </frame>
+                                </body>
+                                <body name="robotiq_85_left_inner_knuckle_link" pos="0.0127 0 0.06142">
+                                  <inertial pos="0.018977 0.00015001 0.022471" quat="0.939613 0 0.342237 0" mass="0.0296938" diaginertia="1.28757e-05 8.69056e-06 4.88712e-06" />
+                                  <joint name="robotiq_85_left_inner_knuckle_joint" axis="0 -1 0" />
+                                  <geom type="mesh" mesh="left_inner_knuckle" />
+                                </body>
+                                <body name="robotiq_85_right_inner_knuckle_link" pos="-0.0127 0 0.06142">
+                                  <inertial pos="-0.0192682 5.001e-05 0.0222218" quat="0.936371 0 -0.351012 0" mass="0.0296938" diaginertia="1.2882e-05 8.69056e-06 4.88076e-06" />
+                                  <joint name="robotiq_85_right_inner_knuckle_joint" axis="0 -1 0" />
+                                  <geom type="mesh" mesh="right_inner_knuckle" />
+                                </body>
+                              </frame>
+                            </frame>
+                          </frame>
+                        </frame>
+                        <frame pos="0 -0.07425 -0.0181" quat="0.596368 0.379928 -0.379928 0.596368">
+                          <geom size="0.0125 0.0125 0.02" pos="0 0 -0.02" type="box" />
+                          <frame pos="0.0106 0.0175 0.0125">
+                            <geom size="0.012525 0.045 0.0125" pos="0 -0.0175 0" type="box" />
+                            <frame quat="0.5 -0.5 0.5 -0.5" />
+                            <frame quat="0.5 -0.5 0.5 -0.5" />
+                            <frame pos="0 -0.05 0">
+                              <frame quat="0.5 -0.5 0.5 -0.5" />
+                            </frame>
+                            <frame pos="0 0.015 0">
+                              <frame quat="0.5 -0.5 0.5 -0.5" />
+                            </frame>
+                            <frame pos="-0.01174 -0.00552 0.0051">
+                              <frame quat="0.5 -0.5 0.5 -0.5" />
+                            </frame>
+                            <frame pos="-0.01174 -0.00552 0.0051">
+                              <frame quat="0.5 -0.5 0.5 -0.5" />
+                            </frame>
+                          </frame>
+                        </frame>
+                        <camera name="wrist_d435i" mode="fixed" pos="-0.0325 -0.0810990937637 -0.00321040918568" xyaxes="1 5.10343784516e-12 5.54953465219e-17 4.62526200639e-12 -0.906307787038 0.422618261737" fovy="42.2725589501" />
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </frame>
+          <frame quat="0 0 0 1" />
+        </frame>
+      </frame>
+      <frame pos="0 0 0.05">
+        <body name="front_rocker_link" pos="0.319 0 0">
+          <inertial pos="0 0 0" quat="0.523528 0.523509 -0.475327 0.475312" mass="10.267" diaginertia="0.432583 0.412817 0.0288" />
+          <joint name="front_rocker" range="-0.08726 0.08726" axis="1 0 0" />
+          <body name="front_left_wheel_link" pos="0 0.2755 0">
+            <inertial pos="0 0 0" quat="0.707107 0 0 0.707107" mass="2.3" diaginertia="0.0066424 0.0033212 0.0033212" />
+            <joint name="front_left_wheel" axis="0 1 0" />
+            <geom size="0.0759 0.0395" quat="0.707107 0.707107 0 0" type="cylinder" />
+          </body>
+          <body name="front_right_wheel_link" pos="0 -0.2755 0">
+            <inertial pos="0 0 0" quat="0.707107 0 0 0.707107" mass="2.3" diaginertia="0.0066424 0.0033212 0.0033212" />
+            <joint name="front_right_wheel" axis="0 1 0" />
+            <geom size="0.0759 0.0395" quat="0.707107 0.707107 0 0" type="cylinder" />
+          </body>
+        </body>
+        <frame pos="-0.319 0 0">
+          <body name="rear_left_wheel_link" pos="0 0.2755 0">
+            <inertial pos="0 0 0" quat="0.707107 0 0 0.707107" mass="2.3" diaginertia="0.0066424 0.0033212 0.0033212" />
+            <joint name="rear_left_wheel" axis="0 1 0" />
+            <geom size="0.0759 0.0395" quat="0.707107 0.707107 0 0" type="cylinder" />
+          </body>
+          <body name="rear_right_wheel_link" pos="0 -0.2755 0">
+            <inertial pos="0 0 0" quat="0.707107 0 0 0.707107" mass="2.3" diaginertia="0.0066424 0.0033212 0.0033212" />
+            <joint name="rear_right_wheel" axis="0 1 0" />
+            <geom size="0.0759 0.0395" quat="0.707107 0.707107 0 0" type="cylinder" />
+          </body>
+        </frame>
+      </frame>
+      <frame pos="0.2085 -0.2902 0.1681" />
+      <frame pos="0.5 0 0.215" quat="0.996195 0 -0.0871557 0">
+        <geom size="0.0125 0.0125 0.03" pos="-0.031715 0 -0.007101" quat="0.642788 0 0.766044 0" type="box" />
+        <frame pos="0.0106 0.0175 0.0125">
+          <geom size="0.012525 0.045 0.0125" pos="0 -0.0175 0" type="box" />
+          <frame quat="0.5 -0.5 0.5 -0.5" />
+          <frame quat="0.5 -0.5 0.5 -0.5" />
+          <frame pos="0 -0.05 0">
+            <frame quat="0.5 -0.5 0.5 -0.5" />
+          </frame>
+          <frame pos="0 0.015 0">
+            <frame quat="0.5 -0.5 0.5 -0.5" />
+          </frame>
+          <frame pos="-0.01174 -0.00552 0.0051">
+            <frame quat="0.5 -0.5 0.5 -0.5" />
+          </frame>
+          <frame pos="-0.01174 -0.00552 0.0051">
+            <frame quat="0.5 -0.5 0.5 -0.5" />
+          </frame>
+        </frame>
+      </frame>
+      <frame pos="0.38 0 0.31365">
+        <geom size="0.025 0.09365" type="cylinder" />
+      </frame>
+      <frame pos="0.38 0 0.445">
+        <geom name="front_lidar_housing_collision" size="0.0516 0.03585" pos="0 0 -0.00185" type="cylinder" />
+      </frame>
+      <camera name="base_d435i" mode="fixed" pos="0.508268359961 0.0325 0.229150767596" xyaxes="6.03020831251e-17 -1 1.06328842479e-17 -0.173648177667 -3.74939945665e-33 0.984807753012" fovy="42.2725589501" />
+      <site name="front_lidar" type="sphere" size="0.005" pos="0.38 0 0.445" xyaxes="1 0 0 0 1 0" rgba="0 0 0 0" />
+    </body>
+    <geom name="floor" type="plane" size="5 5 0.1" rgba="0.8 0.8 0.8 1" group="2" />
+  </worldbody>
+  <equality>
+    <joint name="mimic_robotiq_85_right_knuckle_joint" joint1="robotiq_85_right_knuckle_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 -1.0 0 0 0" solref="0.005 1.0" />
+    <joint name="mimic_robotiq_85_left_inner_knuckle_joint" joint1="robotiq_85_left_inner_knuckle_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 1.0 0 0 0" solref="0.005 1.0" />
+    <joint name="mimic_robotiq_85_right_inner_knuckle_joint" joint1="robotiq_85_right_inner_knuckle_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 -1.0 0 0 0" solref="0.005 1.0" />
+    <joint name="mimic_robotiq_85_left_finger_tip_joint" joint1="robotiq_85_left_finger_tip_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 -1.0 0 0 0" solref="0.005 1.0" />
+    <joint name="mimic_robotiq_85_right_finger_tip_joint" joint1="robotiq_85_right_finger_tip_joint" joint2="robotiq_85_left_knuckle_joint" polycoef="0.0 1.0 0 0 0" solref="0.005 1.0" />
+  </equality>
+  <actuator>
+    <motor name="shoulder_pan_motor" joint="ur_arm_shoulder_pan_joint" gear="1" ctrllimited="true" ctrlrange="-150.0 150.0" forcelimited="true" forcerange="-150.0 150.0" />
+    <motor name="shoulder_lift_motor" joint="ur_arm_shoulder_lift_joint" gear="1" ctrllimited="true" ctrlrange="-150.0 150.0" forcelimited="true" forcerange="-150.0 150.0" />
+    <motor name="elbow_motor" joint="ur_arm_elbow_joint" gear="1" ctrllimited="true" ctrlrange="-150.0 150.0" forcelimited="true" forcerange="-150.0 150.0" />
+    <motor name="wrist_1_motor" joint="ur_arm_wrist_1_joint" gear="1" ctrllimited="true" ctrlrange="-28.0 28.0" forcelimited="true" forcerange="-28.0 28.0" />
+    <motor name="wrist_2_motor" joint="ur_arm_wrist_2_joint" gear="1" ctrllimited="true" ctrlrange="-28.0 28.0" forcelimited="true" forcerange="-28.0 28.0" />
+    <motor name="wrist_3_motor" joint="ur_arm_wrist_3_joint" gear="1" ctrllimited="true" ctrlrange="-28.0 28.0" forcelimited="true" forcerange="-28.0 28.0" />
+    <motor name="gripper_motor" joint="robotiq_85_left_knuckle_joint" gear="1" ctrllimited="true" ctrlrange="-50.0 50.0" forcelimited="true" forcerange="-50.0 50.0" />
+  </actuator>
+  <contact>
+    <exclude name="exclude_base_link_front_left_wheel_link" body1="base_link" body2="front_left_wheel_link" />
+    <exclude name="exclude_base_link_front_right_wheel_link" body1="base_link" body2="front_right_wheel_link" />
+    <exclude name="exclude_robotiq_85_left_finger_tip_link_robotiq_85_left_inner_knuckle_link" body1="robotiq_85_left_finger_tip_link" body2="robotiq_85_left_inner_knuckle_link" />
+    <exclude name="exclude_robotiq_85_right_finger_tip_link_robotiq_85_right_inner_knuckle_link" body1="robotiq_85_right_finger_tip_link" body2="robotiq_85_right_inner_knuckle_link" />
+  </contact>
+  <visual>
+    <headlight ambient="0.5 0.5 0.5" diffuse="0.7 0.7 0.7" specular="0.3 0.3 0.3" />
+    <global azimuth="135" elevation="-20" />
+  </visual>
+</mujoco>

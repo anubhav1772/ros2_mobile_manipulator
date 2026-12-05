@@ -11,8 +11,7 @@ import mujoco
 import numpy as np
 import trimesh
 
-from camera_frames import add_mjcf_cameras, CAMERA_NAMES
-
+from camera_frames import add_mjcf_cameras, fixed_transform, CAMERA_NAMES
 import re
 
 ACTUATED_JOINTS = {
@@ -402,6 +401,40 @@ def convert_camera_visual_meshes(root, asset_dir):
     print(f"Converted {len(converted)} unique camera visual meshes")
 
 
+def add_mjcf_lidar_site(urdf_root, mjcf_root):
+    """Restore the LiDAR scanning frame after fixed-link fusion."""
+
+    name = "front_lidar"
+    frame = f"{name}_link"
+
+    if urdf_root.find(f"link[@name='{frame}']") is None:
+        return
+
+    bodies = {
+        body.get("name"): body
+        for body in mjcf_root.findall(".//worldbody//body")
+        if body.get("name")
+    }
+
+    parent, T = fixed_transform(urdf_root, frame, bodies)
+
+    R = T[:3, :3]
+    fmt = lambda values: " ".join(f"{value:.12g}" for value in values)
+
+    ET.SubElement(
+        bodies[parent],
+        "site",
+        name=name,
+        type="sphere",
+        size="0.005",
+        pos=fmt(T[:3, 3]),
+        xyaxes=fmt(np.r_[R[:, 0], R[:, 1]]),
+        rgba="0 0 0 0",
+    )
+
+    print(f"Added LiDAR scanning site {name} on {parent}")
+
+
 def convert_urdf(input_file, include_visuals=False):
 
     input_file = Path(input_file).resolve()
@@ -466,8 +499,9 @@ def convert_urdf(input_file, include_visuals=False):
     # Exclude unintended internal collisions.
     add_collision_exclusions(mjcf_root)
 
-    # Restore fixed optical frames after URDF fixed-link fusion.
+    # Restore sensor frames after URDF fixed-link fusion.
     add_mjcf_cameras(root, mjcf_root)
+    add_mjcf_lidar_site(root, mjcf_root)
 
     # Improve scene illumination.
     add_scene_lighting(mjcf_root)
@@ -502,6 +536,13 @@ def convert_urdf(input_file, include_visuals=False):
     if actual_cameras != expected_cameras:
         raise ValueError(f"Camera validation failed: {actual_cameras} != {expected_cameras}")
     print(f"Camera validation: PASSED ({model.ncam} cameras)")
+
+    expected_lidar = root.find("link[@name='front_lidar_link']") is not None
+    lidar_site_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "front_lidar")
+    if expected_lidar != (lidar_site_id >= 0):
+        raise ValueError("LiDAR scanning site validation failed")
+    if expected_lidar:
+        print("LiDAR scanning site validation: PASSED")
 
     converted_mass = float(np.sum(model.body_mass))
 
