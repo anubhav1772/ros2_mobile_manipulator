@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "margins_m": {
+    "self_collision": 0.01,
+    "sensor": 0.02,
+    "environment": 0.03,
+    "fixed_camera": 0.005
+  },
+  "clearance_overrides": [
+    {
+      "pair": [
+        "ur_arm_wrist_2_link:0",
+        "wrist_d435i_mount_link:0"
+      ],
+      "margin_m": 0.005,
+      "reason": "V2 mounting refinement: minimum sampled q6 gap 6.021 mm; provisional 5 mm design margin."
+    },
+    {
+      "pair": [
+        "chassis_link:0",
+        "world:floor"
+      ],
+      "margin_m": 0.02,
+      "reason": "Nominal flat-floor clearance 29.692 mm; provisional 20 mm chassis-specific margin."
+    }
+  ],
+  "review_decisions": [
+    {
+      "pair": [
+        "chassis_link:0",
+        "front_right_wheel_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Chassis-wheel joint interface / convex collision mesh overlap; verify actual wheel clearance and rocker travel."
+    },
+    {
+      "pair": [
+        "chassis_link:0",
+        "front_left_wheel_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Chassis-wheel joint interface / convex collision mesh overlap; verify actual wheel clearance and rocker travel."
+    },
+    {
+      "pair": [
+        "chassis_link:0",
+        "rear_left_wheel_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Chassis-wheel joint interface / convex collision mesh overlap; verify actual wheel clearance and rocker travel."
+    },
+    {
+      "pair": [
+        "chassis_link:0",
+        "rear_right_wheel_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Chassis-wheel joint interface / convex collision mesh overlap; verify actual wheel clearance and rocker travel."
+    },
+    {
+      "pair": [
+        "top_link:0",
+        "front_lidar_mount_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "LiDAR pedestal through deck; verify intended fixed mounting."
+    },
+    {
+      "pair": [
+        "chassis_link:0",
+        "riser_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Fixed chassis-riser attachment."
+    },
+    {
+      "pair": [
+        "chassis_link:0",
+        "front_lidar_mount_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "LiDAR pedestal fixed seating in chassis."
+    },
+    {
+      "pair": [
+        "chassis_link:0",
+        "base_d435i_mount_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Front camera bracket seats into chassis."
+    },
+    {
+      "pair": [
+        "robotiq_coupler:0",
+        "robotiq_85_base_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Fixed gripper adapter attachment."
+    },
+    {
+      "pair": [
+        "ur_arm_wrist_3_link:0",
+        "robotiq_85_base_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Fixed tool assembly; inspect overlap with flange/base."
+    },
+    {
+      "pair": [
+        "ur_arm_wrist_3_link:0",
+        "wrist_d435i_mount_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "V2 fixed bracket seating; observed 4.149 mm overlap."
+    },
+    {
+      "pair": [
+        "ur_arm_wrist_3_link:0",
+        "robotiq_coupler:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Fixed flange-coupler attachment."
+    },
+    {
+      "pair": [
+        "chassis_link:0",
+        "top_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Fixed chassis deck attachment."
+    },
+    {
+      "pair": [
+        "riser_link:0",
+        "top_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Fixed riser-deck attachment."
+    },
+    {
+      "pair": [
+        "base_d435i_mount_link:0",
+        "base_d435i_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Fixed front camera attachment."
+    },
+    {
+      "pair": [
+        "wrist_d435i_mount_link:0",
+        "wrist_d435i_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "V2 fixed camera screw seating; observed 1.302 mm overlap."
+    },
+    {
+      "pair": [
+        "ur_arm_forearm_link:0",
+        "ur_arm_wrist_1_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Adjacent UR5 joint; verify intended joint interface across range."
+    },
+    {
+      "pair": [
+        "ur_arm_upper_arm_link:0",
+        "ur_arm_forearm_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Adjacent UR5 elbow joint; verify intended joint interface."
+    },
+    {
+      "pair": [
+        "ur_arm_base_link_inertia:0",
+        "ur_arm_shoulder_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Adjacent UR5 shoulder joint; verify intended joint interface."
+    },
+    {
+      "pair": [
+        "robotiq_85_base_link:0",
+        "robotiq_85_left_inner_knuckle_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Moving gripper linkage interface; inspect over full mimic range."
+    },
+    {
+      "pair": [
+        "robotiq_85_base_link:0",
+        "robotiq_85_left_knuckle_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Moving gripper linkage interface; inspect over full mimic range."
+    },
+    {
+      "pair": [
+        "robotiq_85_left_knuckle_link:0",
+        "robotiq_85_left_finger_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Fixed gripper finger-knuckle attachment."
+    },
+    {
+      "pair": [
+        "robotiq_85_left_finger_link:0",
+        "robotiq_85_left_finger_tip_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Finger-tip linkage interface; inspect over full mimic range."
+    },
+    {
+      "pair": [
+        "robotiq_85_left_finger_tip_link:0",
+        "robotiq_85_left_inner_knuckle_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Closed-chain gripper linkage interface; inspect over full mimic range."
+    },
+    {
+      "pair": [
+        "robotiq_85_base_link:0",
+        "robotiq_85_right_inner_knuckle_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Moving gripper linkage interface; inspect over full mimic range."
+    },
+    {
+      "pair": [
+        "robotiq_85_base_link:0",
+        "robotiq_85_right_knuckle_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Moving gripper linkage interface; inspect over full mimic range."
+    },
+    {
+      "pair": [
+        "robotiq_85_right_knuckle_link:0",
+        "robotiq_85_right_finger_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Fixed gripper finger-knuckle attachment."
+    },
+    {
+      "pair": [
+        "robotiq_85_right_finger_link:0",
+        "robotiq_85_right_finger_tip_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Finger-tip linkage interface; inspect over full mimic range."
+    },
+    {
+      "pair": [
+        "robotiq_85_right_finger_tip_link:0",
+        "robotiq_85_right_inner_knuckle_link:0"
+      ],
+      "status": "proposed",
+      "decision": "mechanical_overlap",
+      "reason": "Closed-chain gripper linkage interface; inspect over full mimic range."
+    }
+  ]
+}
