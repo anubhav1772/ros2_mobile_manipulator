@@ -9,10 +9,22 @@ import time
 import mujoco
 import numpy as np
 
-from mujoco_controller import JointPDController, DEFAULT_POSITION, home_position
-from record_mujoco_orbit import initialize_robot
-from simulate_mjcf import compute_mimic_errors, simulation_step
-from trajectory_generator import quintic_trajectory, minimum_quintic_duration
+if __package__:
+    from .mujoco_controller import JointPDController, DEFAULT_POSITION, home_position
+else:
+    from mujoco_controller import JointPDController, DEFAULT_POSITION, home_position
+if __package__:
+    from .record_mujoco_orbit import initialize_robot
+else:
+    from record_mujoco_orbit import initialize_robot
+if __package__:
+    from .simulate_mjcf import compute_mimic_errors, simulation_step
+else:
+    from simulate_mjcf import compute_mimic_errors, simulation_step
+if __package__:
+    from .trajectory_generator import quintic_trajectory, minimum_quintic_duration
+else:
+    from trajectory_generator import quintic_trajectory, minimum_quintic_duration
 
 
 OPEN = 0.05

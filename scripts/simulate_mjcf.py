@@ -4,8 +4,14 @@ import time
 import mujoco
 import numpy as np
 
-from mujoco_controller import JointPDController
-from record_mujoco_orbit import initialize_robot
+if __package__:
+    from .mujoco_controller import JointPDController
+else:
+    from mujoco_controller import JointPDController
+if __package__:
+    from .record_mujoco_orbit import initialize_robot
+else:
+    from record_mujoco_orbit import initialize_robot
 
 
 def print_actuator_info(model):

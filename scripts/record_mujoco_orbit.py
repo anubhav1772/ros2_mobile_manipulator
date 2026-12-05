@@ -6,7 +6,10 @@ import mujoco
 import numpy as np
 
 
-from mujoco_controller import JOINT_NAMES, home_position
+if __package__:
+    from .mujoco_controller import JOINT_NAMES, home_position
+else:
+    from mujoco_controller import JOINT_NAMES, home_position
 
 
 def initialize_robot(model, data):
