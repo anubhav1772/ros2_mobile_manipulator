@@ -42,6 +42,10 @@ def main():
                 viewer.cam.lookat[:2] = ground_truth(model, data)[:2]
             viewer.sync()
             time.sleep(max(0., stride*dt-(time.monotonic()-wall)))
+
+    # Allow the native viewer thread to finish cleanup.
+    time.sleep(1.0)
+
     print('Ground truth:', ground_truth(model, data))
     print('Encoder odometry:', odom.pose)
 
