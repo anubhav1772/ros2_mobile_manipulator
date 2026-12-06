@@ -38,56 +38,49 @@ ROS environment: Ubuntu 22.04 / ROS 2 Humble. The whole-body controller is curre
 
 ## Whole-Body Control
 
-The controller coordinates three body-frame base velocity commands and six arm joint velocities. The constrained QP uses the measured TCP pose and native geometric Jacobian, with hard joint, velocity, wheel-speed and (in collision-aware mode) acceleration and clearance constraints.
+The controller coordinates three body-frame base velocity commands and six arm
+joint velocities using constrained quadratic programming (QP). It incorporates
+measured TCP feedback, native geometric Jacobians, joint and velocity limits,
+wheel-speed constraints, and optional posture and manipulability optimization.
 
-```text
-Desired TCP pose + measured robot state
-                  |
-                  v
-     Constrained whole-body QP
-     + optional posture / manipulability QP
-                  |
-                  v
-     Base twist + arm joint velocity
-           /                  \
-    Mecanum drive       Joint reference integration
-           |                  |
-      Wheel torques      PD + gravity compensation
-           \                  /
-                  v
-            MuJoCo dynamics
-                  |
-         State / clearance feedback
+```mermaid
+flowchart TD
+    A[Desired TCP Pose] --> C[Whole-Body QP]
+    B[Measured Robot State] --> C
+    D[Motion and Collision Constraints] --> C
+
+    C --> E[Optional Secondary Optimization]
+    E --> F[Safety Supervisor]
+
+    F --> G[Base Twist]
+    F --> H[Arm Joint Velocities]
+
+    G --> I[Mecanum Drive Controller]
+    H --> J[Joint Reference Integration]
+
+    J --> K[PD + Gravity Compensation]
+
+    I -->|Wheel Torques| L[MuJoCo Dynamics]
+    K -->|Arm Torques| L
+
+    L --> B
+    L --> M[Clearance Monitoring]
+    M --> D
+    M --> F
 ```
 
-The dynamic collision-aware controller adds empirical velocity-tracking allowances, stopping-distance estimates, and a safety supervisor that requests braking when tracking becomes infeasible. The physical configuration evolves through actuator torques rather than direct configuration updates. The nominal simulation rates are 50 Hz for the QP and 2 kHz for physics and actuator control.
+The dynamic collision-aware controller incorporates velocity-tracking
+uncertainty allowances, acceleration constraints, stopping-distance
+estimates, and braking supervision. Physical execution is driven by actuator
+torques rather than direct configuration updates.
 
-## Selected Validation Results
+The nominal simulation rates are 50 Hz for whole-body optimization and
+2 kHz for physics and actuator control.
 
-| Experiment | Result |
-|---|---|
-| Mecanum locomotion (flat floor) | 16/16 original dynamics cases passed across both MJCF variants |
-| Simultaneous base–arm actuator tracking | 8/8 cases passed across both V2 MJCF variants; combined peak arm error 0.01044 rad |
-| Dynamic Cartesian pose tracking | 4/4 standard cases passed on both V2 variants; combined TCP error 1.008 mm / 0.800° |
-| Hierarchical posture optimization | 7.82% lower final posture error relative to baseline |
-| Manipulability optimization | 2.63% increase in minimum arm Jacobian singular value relative to baseline |
-| Native dynamic distance Jacobian | 63 finite-difference checks per reported run; no failures |
-| Physical braking | 7/7 test scenarios passed |
-| Calibrated dynamic collision avoidance | Five tested configurations passed sampled-clearance and tracking-envelope checks |
-| Distance-query optimization | Approximately 67% fewer exact queries across five optimized runs |
-
-### Dynamic Collision Avoidance
-
-| Metric | Ordinary dynamic QP | Collision-aware QP |
-|---|---:|---:|
-| Wall clearance-violating states | 33 | 0 |
-| Wall penetration samples | 2 | 0 |
-| Minimum wall clearance reserve | −30.039 mm | +32.805 mm |
-| Self-clearance-violating states | 70 | 0 |
-
-The collision-aware controller converged in unobstructed tasks and stopped before violating the configured margins in the wall and self-collision challenges. Both challenge targets remained unreached because the local QP became infeasible.
-
-Broad-phase filtering and same-configuration caching reduced mean controller latency from approximately 21–25 ms to 11–12 ms in the four basic collision-aware scenarios. With secondary objectives enabled, mean latency was approximately 18 ms. These are controller timings, not guaranteed real-time rates.
+The framework has been validated in MuJoCo through simultaneous base–arm
+tracking, Cartesian pose tracking, hierarchical task optimization, and
+sampled self-collision and external obstacle avoidance experiments.
+Detailed validation procedures and results are maintained separately.
 
 ## Quick Start
 
