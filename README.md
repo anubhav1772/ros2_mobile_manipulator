@@ -45,28 +45,19 @@ wheel-speed constraints, and optional posture and manipulability optimization.
 
 ```mermaid
 flowchart TD
-    A[Desired TCP Pose] --> C[Whole-Body QP]
-    B[Measured Robot State] --> C
-    D[Motion and Collision Constraints] --> C
+    A[Desired TCP Pose] --> B[Whole-Body QP]
+    B --> C[Secondary Optimization]
+    C --> D[Safety Supervisor]
 
-    C --> E[Optional Secondary Optimization]
-    E --> F[Safety Supervisor]
+    D -->|Base Twist| E[Mecanum Controller]
+    D -->|Joint Velocity| F[Arm PD Controller]
 
-    F --> G[Base Twist]
-    F --> H[Arm Joint Velocities]
+    E -->|Wheel Torques| G[MuJoCo Dynamics]
+    F -->|Joint Torques| G
 
-    G --> I[Mecanum Drive Controller]
-    H --> J[Joint Reference Integration]
-
-    J --> K[PD + Gravity Compensation]
-
-    I -->|Wheel Torques| L[MuJoCo Dynamics]
-    K -->|Arm Torques| L
-
-    L --> B
-    L --> M[Clearance Monitoring]
-    M --> D
-    M --> F
+    G --> H[State and Clearance Feedback]
+    H --> B
+    H --> D
 ```
 
 The dynamic collision-aware controller incorporates velocity-tracking
