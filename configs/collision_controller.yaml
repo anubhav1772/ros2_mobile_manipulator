@@ -1,0 +1,9 @@
+{
+  "alpha": 5.0,
+  "activation_buffer_m": 0.025,
+  "cutoff_m": 0.1,
+  "clearance_tolerance_m": 0.000001,
+  "integration_samples": 4,
+  "max_backtracks": 12,
+  "allow_recovery": false
+}
